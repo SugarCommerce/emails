@@ -216,11 +216,6 @@ final class Actions {
 			}
 		}
 
-		// The card's own design, when it has the control for one.
-		if ( array_key_exists( 'template', $payload ) ) {
-			$look['own_template'] = sanitize_key( (string) $payload['template'] );
-		}
-
 		// A heading that is on the card and empty: the saved one is not
 		// what is on the screen.
 		if ( array_key_exists( 'heading', $payload ) && '' === trim( (string) $payload['heading'] ) ) {

@@ -109,8 +109,7 @@ final class Look {
 	 *                                   (an attachment id), `logo_height`,
 	 *                                   `align`, `footer` and
 	 *                                   `footer_enabled`; and for one
-	 *                                   email's card, `own_template` and
-	 *                                   `no_heading`.
+	 *                                   email's card, `no_heading`.
 	 * @param callable             $draw What to run.
 	 *
 	 * @return mixed Whatever `$draw` returned.
@@ -196,12 +195,11 @@ final class Look {
 	public function brand( string $id = '' ): array {
 		$chosen = $this->chosen();
 		$email  = '' === $id ? null : $this->mailer->registry()->get( $id );
-		$saved  = null === $email ? null : $this->mailer->store()->saved( (string) $email['setting'] );
 
-		// An email's own design: what the site picked on its card, then
-		// what it was registered with, then the site's design.
-		$own = sanitize_key( (string) ( $this->tried( 'own_template' ) ?? $saved['template'] ?? '' ) );
-		$own = '' !== $own ? $own : sanitize_key( (string) ( $email['template'] ?? '' ) );
+		// One design for every email, chosen on the Look card. Only an
+		// email registered with a design of its own in code -- an invoice,
+		// say -- is drawn in another.
+		$own = sanitize_key( (string) ( $email['template'] ?? '' ) );
 
 		$heights = $this->heights();
 		$brand   = [

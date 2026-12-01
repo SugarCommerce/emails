@@ -149,7 +149,7 @@ Built-in tags and emails are registered on `init` (or by whoever asks first); an
 `myshop_register_email_tags` and `myshop_register_emails`, or earlier -- an early registration waits and replaces a
 built-in of the same name. Every hook is named from the mailer's `prefix`.
 
-**Saved wording and the switch.** Each panel saves `enabled`, `subject`, `heading`, `body`, `template` and, for an
+**Saved wording and the switch.** Each panel saves `enabled`, `subject`, `heading`, `body` and, for an
 email to the site, `recipient` under `{key_prefix}{email}` (`email_receipt`). A blank part is sent as the default; an
 email switched off returns `true` without sending. Register the old body under `earlier` and a saved copy nobody
 edited is replaced by the new wording.

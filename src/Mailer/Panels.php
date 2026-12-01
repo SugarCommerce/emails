@@ -185,24 +185,6 @@ final class Panels {
 	}
 
 	/**
-	 * The control for an email's own design.
-	 *
-	 * @return array<string, mixed>
-	 */
-	public function design_part(): array {
-		return [
-			'type'    => 'select',
-			'label'   => $this->mailer->label( 'design' ),
-			'default' => '',
-			'options' => [ '' => $this->mailer->label( 'design_shared' ) ] + array_map(
-				static fn( array $template ): string => $template['label'],
-				$this->mailer->look()->templates()
-			),
-			'tooltip' => $this->mailer->label( 'design_tip' ),
-		];
-	}
-
-	/**
 	 * The tags an editor offers, in the shape the editor wants them: what
 	 * each is called, how it is written, and the line that says what it is.
 	 *
@@ -315,12 +297,6 @@ final class Panels {
 				'tooltip' => $this->mailer->label( 'body_tip' ),
 			],
 		];
-
-		// Which design, for the email that should not look like the
-		// others: a note to the site in something plainer, say. Last and
-		// quiet, because most sites want all their emails to match.
-		$default['template'] = '';
-		$parts['template']   = $this->design_part();
 
 		return [
 			'type'    => 'email_editor',

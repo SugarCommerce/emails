@@ -292,8 +292,44 @@ final class MailerTest extends TestCase {
 			$tags[0]
 		);
 
-		// The heading named last goes last, whenever it was registered.
-		$this->assertSame( [ '{customer_name}', '{order_number}', '{site}' ], array_column( $mailer->panels()->editor_tags( 'order' ), 'tag' ) );
+		// The heading named last goes last, whenever it was registered --
+		// with the site's name and address, which every email has.
+		$this->assertSame( [ '{customer_name}', '{order_number}', '{site}', '{site_name}', '{site_url}' ], array_column( $mailer->panels()->editor_tags( 'order' ), 'tag' ) );
+	}
+
+	public function test_every_email_has_the_site_s_name_and_address(): void {
+		$GLOBALS['re_site_name'] = 'Pat &amp; Co';
+
+		$mailer = $this->mailer();
+		$tags   = array_column( $mailer->tags(), 'tag' );
+
+		$this->assertContains( 'site_name', $tags );
+		$this->assertContains( 'site_url', $tags );
+		$name = Tags::group( $mailer->contexts()->group( 'order' ) )['site_name']->get( 'callback' );
+
+		$this->orders[7] = (object) [ 'id' => 7 ];
+		$value           = $name( 7 );
+
+		unset( $GLOBALS['re_site_name'] );
+
+		$this->assertSame( 'Pat & Co', $value, 'As written, not as stored.' );
+	}
+
+	public function test_a_plugin_s_own_site_tag_is_the_one_used(): void {
+		$mailer = $this->mailer();
+
+		$mailer->register_tag(
+			'site_name',
+			[
+				'callback' => static fn(): string => 'The shop',
+				'context'  => 'order',
+			]
+		);
+		$mailer->ready();
+
+		$this->orders[7] = (object) [ 'id' => 7 ];
+
+		$this->assertSame( 'The shop', Tags::group( $mailer->contexts()->group( 'order' ) )['site_name']->get( 'callback' )( 7 ) );
 	}
 
 	public function test_the_list_of_emails_says_what_each_would_be_sent_with(): void {
@@ -661,16 +697,10 @@ final class MailerTest extends TestCase {
 		$this->assertSame( 'plain', $look->brand( 'plain_one' )['template'] );
 		$this->assertSame( 'soft', $look->brand( 'other' )['template'] );
 
-		// Picked on its card, it wins over what it was registered with.
-		$this->saved( [ 'email_template' => 'soft', 'email_plain_one' => [ 'template' => 'dark' ] ] );
-		$this->assertSame( 'dark', $look->brand( 'plain_one' )['template'] );
-
-		// And what is on the card now wins over that.
-		$this->assertSame( 'mono', $look->trying( [ 'own_template' => 'mono' ], static fn() => $look->brand( 'plain_one' )['template'] ) );
-
-		// A name that is not a design is the site's.
-		$this->saved( [ 'email_template' => 'soft', 'email_plain_one' => [ 'template' => 'nope' ] ] );
-		$this->assertSame( 'soft', $look->brand( 'plain_one' )['template'] );
+		// Nothing saved against one email changes its design: the design
+		// is the site's, for all of them.
+		$this->saved( [ 'email_template' => 'soft', 'email_other' => [ 'template' => 'dark' ] ] );
+		$this->assertSame( 'soft', $look->brand( 'other' )['template'] );
 	}
 
 	public function test_another_plugin_can_bring_a_design_and_change_the_look(): void {
@@ -749,15 +779,14 @@ final class MailerTest extends TestCase {
 
 		$this->assertSame( 'email_editor', $receipt['type'] );
 		$this->assertSame( [ 'mail', 'sent' ], [ $receipt['tab'], $receipt['section'] ] );
-		$this->assertSame( [ 'enabled', 'subject', 'heading', 'body', 'template' ], array_keys( $receipt['fields'] ) );
+		$this->assertSame( [ 'enabled', 'subject', 'heading', 'body' ], array_keys( $receipt['fields'] ) );
 		$this->assertSame( 'Send it', $receipt['fields']['enabled']['label'] );
 		$this->assertSame(
 			[
 				'enabled'  => 1,
 				'subject'  => 'S',
 				'heading'  => '',
-				'body'     => "<p>B</p>\n",
-				'template' => '',
+				'body'    => "<p>B</p>\n",
 			],
 			$receipt['default']
 		);
@@ -771,7 +800,7 @@ final class MailerTest extends TestCase {
 		// Only a note to the site has somewhere else to send it.
 		$sale = $fields['email_admin_sale'];
 
-		$this->assertSame( [ 'enabled', 'recipient', 'subject', 'heading', 'body', 'template' ], array_keys( $sale['fields'] ) );
+		$this->assertSame( [ 'enabled', 'recipient', 'subject', 'heading', 'body' ], array_keys( $sale['fields'] ) );
 		$this->assertSame( 'admin@example.test', $sale['fields']['recipient']['placeholder'] );
 		$this->assertSame( 0, $sale['default']['enabled'] );
 		$this->assertSame( 'To you', $sale['meta'] );

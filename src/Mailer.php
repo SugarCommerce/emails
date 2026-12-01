@@ -351,6 +351,50 @@ final class Mailer {
 	}
 
 	/**
+	 * The tags every email can use, whatever it is about: the site's name
+	 * and address. Last, listed after the email's own, and only where a
+	 * plugin has not registered its own of the same name.
+	 *
+	 * @return void
+	 */
+	private function site_tags(): void {
+		// Under the heading listed last, where the site's own tags go.
+		$heading = (string) $this->config( 'last_tag_group', '' );
+
+		foreach ( array_keys( $this->contexts->all() ) as $context ) {
+			$taken = Tags::group( $this->contexts->group( $context ) );
+
+			if ( ! isset( $taken['site_name'] ) ) {
+				$this->register_tag(
+					'site_name',
+					[
+						'label'       => __( 'Site name', 'sugarcommerce' ),
+						'description' => __( 'The name of your website.', 'sugarcommerce' ),
+						'callback'    => static fn(): string => wp_specialchars_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES ),
+						'sample'      => static fn(): string => wp_specialchars_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES ),
+						'context'  => $context,
+						'group'    => $heading,
+					]
+				);
+			}
+
+			if ( ! isset( $taken['site_url'] ) ) {
+				$this->register_tag(
+					'site_url',
+					[
+						'label'       => __( 'Site address', 'sugarcommerce' ),
+						'description' => __( 'The address of your website.', 'sugarcommerce' ),
+						'callback'    => static fn(): string => home_url( '/' ),
+						'sample'      => static fn(): string => home_url( '/' ),
+						'context'  => $context,
+						'group'    => $heading,
+					]
+				);
+			}
+		}
+	}
+
+	/**
 	 * Register the built-in tags and emails, and let others add theirs.
 	 *
 	 * Once, whoever asks first. A settings screen is often put together
@@ -385,6 +429,8 @@ final class Mailer {
 		 * @param Mailer $mailer This mailer.
 		 */
 		do_action( $this->hook( 'register_email_tags' ), $this );
+
+		$this->site_tags();
 
 		if ( is_callable( $this->config['emails'] ) ) {
 			call_user_func( $this->config['emails'], $this );

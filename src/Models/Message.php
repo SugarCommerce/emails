@@ -179,7 +179,7 @@ final class Message {
 		$text = (string) preg_replace_callback(
 			'/<a\b[^>]*href=["\']([^"\']+)["\'][^>]*>(.*?)<\/a>/is',
 			static function ( array $link ): string {
-				$words = trim( strip_tags( $link[2] ) );
+				$words = wp_strip_all_tags( $link[2] );
 
 				if ( '' === $words || html_entity_decode( $words, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) === html_entity_decode( $link[1], ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) {
 					return $link[1];
@@ -194,7 +194,7 @@ final class Message {
 
 		// Cells side by side, with room between them.
 		$text = (string) preg_replace( '@</t[dh]>@i', ' ', $text );
-		$text = html_entity_decode( strip_tags( $text ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		$text = html_entity_decode( wp_strip_all_tags( $text ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 		$text = (string) preg_replace( '/[ \t\x{00A0}]+/u', ' ', $text );
 		$text = (string) preg_replace( '/ *\n */', "\n", $text );
 		$text = (string) preg_replace( '/\n{3,}/', "\n\n", $text );

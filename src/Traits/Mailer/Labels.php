@@ -65,8 +65,6 @@ trait Labels {
 			'to_admin'           => __( 'To you', 'sugarcommerce' ),
 			'to_customer'        => __( 'To the customer', 'sugarcommerce' ),
 			'design'             => __( 'Design', 'sugarcommerce' ),
-			'design_shared'      => __( 'The same as your other emails', 'sugarcommerce' ),
-			'design_tip'         => __( 'Your emails share one design, chosen under Look at the top of this page. Pick another here only if this email should stand apart.', 'sugarcommerce' ),
 
 			// Its buttons.
 			'preview_note'       => __( 'This is how it will look, with sample details in place of real ones.', 'sugarcommerce' ),
