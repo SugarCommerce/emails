@@ -56,8 +56,9 @@ total should be is worse than none. `Emails::preview()` draws it with the sample
 A tag's `type` says how what its callback returns goes in. `text`, the default, is escaped -- a billing name with
 markup in it reads as the name. `html` goes in as it is. A component's name draws that component from what the
 callback returns. Tags work in the subject and the preheader as well as the body, as plain words there. A tag nobody
-registered is taken out and listed by `$email->unknown()`. `Tags::for_editor( [ 'shop' ] )` is the list an
-`email_editor` field's Add Tag button takes.
+registered is taken out and listed by `$email->unknown()`. A tag that draws a block -- a table, a list -- alone on its
+line is not left in the paragraph the body's lines were made into, which HTML would split round it into two empty
+ones. `Tags::for_editor( [ 'shop' ] )` is the list an `email_editor` field's Add Tag button takes.
 
 ## Components
 

@@ -150,7 +150,7 @@ final class Processor {
 			$replacements[ $tag->placeholder() ] = $plain ? self::text_of( $rendered ) : $rendered;
 		}
 
-		return [] === $replacements ? $content : strtr( $content, $replacements );
+		return [] === $replacements ? $content : strtr( $content, $plain ? $replacements : self::unwrapped( $replacements ) );
 	}
 
 	/**
@@ -181,7 +181,33 @@ final class Processor {
 			$replacements[ '{' . $name . '}' ] = null === $tag ? '' : $tag->preview();
 		}
 
-		return [] === $replacements ? $content : strtr( $content, $replacements );
+		return [] === $replacements ? $content : strtr( $content, self::unwrapped( $replacements ) );
+	}
+
+	/**
+	 * The replacements, with a block taken out of the paragraph it was put in.
+	 *
+	 * A body is written as lines and made into paragraphs before its tags are
+	 * filled in, so a tag on a line of its own arrives as `<p>{tag}</p>`. A
+	 * tag that draws a table or a list then sits in a paragraph, which HTML
+	 * does not allow: the paragraph is closed before the table and an empty
+	 * one is opened after it, and the email has two gaps round every table.
+	 * So for a tag whose value is a block, the paragraph round it alone goes
+	 * as well. strtr() tries the longer key first; a tag in the middle of a
+	 * sentence is left where it is.
+	 *
+	 * @param array<string, string> $replacements Placeholder to value.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function unwrapped( array $replacements ): array {
+		foreach ( $replacements as $placeholder => $value ) {
+			if ( 1 === preg_match( '/^\s*<(?:table|div|ul|ol|dl|h[1-6]|hr|blockquote|pre|p)\b/i', (string) $value ) ) {
+				$replacements[ '<p>' . $placeholder . '</p>' ] = (string) $value;
+			}
+		}
+
+		return $replacements;
 	}
 
 	/**

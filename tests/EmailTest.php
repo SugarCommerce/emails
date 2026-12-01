@@ -352,6 +352,31 @@ final class EmailTest extends TestCase {
 	}
 
 	/**
+	 * A tag that draws a block, alone on its line, is not left in a
+	 * paragraph: HTML closes one before a table and opens an empty one
+	 * after, two gaps round every table. One in a sentence stays put.
+	 */
+	public function test_a_block_alone_on_its_line_is_taken_out_of_its_paragraph(): void {
+		Tags::add( 'shop', 'figures', [
+			'type'     => 'html',
+			'callback' => static fn(): string => '<table><tr><td>1</td></tr></table>',
+			'preview'  => static fn(): string => '<table><tr><td>2</td></tr></table>',
+		] );
+		Tags::add( 'shop', 'name', [
+			'type'     => 'html',
+			'callback' => static fn(): string => '<b>Jane</b>',
+		] );
+
+		$processor = new Processor( [ 'shop' ] );
+		$html      = $processor->process( "<p>Hello {name}.</p>\n<p>{figures}</p>\n<p>See {figures} here.</p>", null );
+
+		$this->assertStringContainsString( "<p>Hello <b>Jane</b>.</p>\n<table><tr><td>1</td></tr></table>\n", $html );
+		$this->assertStringContainsString( '<p>See <table>', $html, 'In a sentence, where it was put.' );
+		$this->assertSame( "<table><tr><td>2</td></tr></table>\n", $processor->preview( "<p>{figures}</p>\n" ), 'A preview too.' );
+		$this->assertStringContainsString( '<p><b>Jane</b></p>', $processor->process( '<p>{name}</p>', null ), 'Not a block: its paragraph stays.' );
+	}
+
+	/**
 	 * A callback returning a string fills the component's main argument.
 	 *
 	 * Which argument that is used to live in a table of twenty-one entries,
