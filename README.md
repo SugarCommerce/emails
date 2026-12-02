@@ -113,6 +113,12 @@ with a bounce, a complaint or a delivery webhook -- so one is tied to an order w
 anything but letters, numbers, `_` and `-` written as `_`); `wp_mail()` has nowhere to put them. `tag()` is the
 provider's category, not `tags()`, which names the groups of merge tags.
 
+`->unsubscribe( $url )` puts on `List-Unsubscribe: <$url>` and `List-Unsubscribe-Post: List-Unsubscribe=One-Click`
+(RFC 8058), which the big mail providers turn into an Unsubscribe button beside the sender. The provider POSTs
+`List-Unsubscribe=One-Click` to the address and expects that to be enough, so the address acts on the POST -- and only
+shows a page on a GET, which link scanners follow by themselves. An address that is not https is left off;
+`->unsubscribe( $url, false )` leaves off the one-click line.
+
 ## Templates and theme overrides
 
 Five designs ship: `default` (Banner), `soft`, `mono` (Black and white), `notification` (Compact) and `dark`. Each

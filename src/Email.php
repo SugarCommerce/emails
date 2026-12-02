@@ -416,6 +416,45 @@ final class Email {
 	}
 
 	/**
+	 * Where a reader stops emails like this one: the `List-Unsubscribe`
+	 * header, and with it the one-click POST of RFC 8058.
+	 *
+	 * The header is what Gmail, Apple Mail and Outlook turn into their own
+	 * Unsubscribe button beside the sender, and the large senders have
+	 * required it, with one-click, of anything that is not a receipt since
+	 * 2024. With `List-Unsubscribe-Post`, the mail provider sends a POST to
+	 * the address with `List-Unsubscribe=One-Click` in its body and expects
+	 * the reader to be off the list without seeing a page -- so the address
+	 * has to act on that POST, and must not act on a GET, which link
+	 * scanners follow by themselves.
+	 *
+	 * An address that is not https is not put on: the RFC asks for one, and
+	 * a provider ignores the header otherwise.
+	 *
+	 * @param string $url       The address to POST to. Empty takes the header off.
+	 * @param bool   $one_click Whether it acts on the provider's POST.
+	 *
+	 * @return self
+	 */
+	public function unsubscribe( string $url, bool $one_click = true ): self {
+		unset( $this->headers['List-Unsubscribe'], $this->headers['List-Unsubscribe-Post'] );
+
+		$url = self::one_line( $url );
+
+		if ( '' === $url || 'https' !== strtolower( (string) wp_parse_url( $url, PHP_URL_SCHEME ) ) ) {
+			return $this;
+		}
+
+		$this->headers['List-Unsubscribe'] = '<' . str_replace( [ '<', '>' ], [ '%3C', '%3E' ], $url ) . '>';
+
+		if ( $one_click ) {
+			$this->headers['List-Unsubscribe-Post'] = 'List-Unsubscribe=One-Click';
+		}
+
+		return $this;
+	}
+
+	/**
 	 * A file to send with it.
 	 *
 	 * @param string $path The file.

@@ -560,6 +560,37 @@ final class EmailTest extends TestCase {
 	}
 
 	/**
+	 * An unsubscribe address is the List-Unsubscribe header, with the
+	 * one-click POST, and only an https one is put on.
+	 *
+	 * @return void
+	 */
+	public function test_an_unsubscribe_address_is_the_list_unsubscribe_header(): void {
+		Email::make()
+			->to( 'customer@example.test' )
+			->subject( 'Your cart' )
+			->unsubscribe( 'https://shop.example/?stop=abc' )
+			->content( 'Still there.' )
+			->send();
+
+		$headers = implode( "\x00", $GLOBALS['re_mail'][0]['headers'] );
+
+		$this->assertStringContainsString( 'List-Unsubscribe: <https://shop.example/?stop=abc>', $headers );
+		$this->assertStringContainsString( 'List-Unsubscribe-Post: List-Unsubscribe=One-Click', $headers );
+
+		$GLOBALS['re_mail'] = [];
+
+		Email::make()
+			->to( 'customer@example.test' )
+			->subject( 'Your cart' )
+			->unsubscribe( 'http://shop.example/?stop=abc' )
+			->content( 'Still there.' )
+			->send();
+
+		$this->assertStringNotContainsString( 'List-Unsubscribe', implode( "\x00", $GLOBALS['re_mail'][0]['headers'] ) );
+	}
+
+	/**
 	 * `Name <address>` is the address, not `Nameaddress`.
 	 *
 	 * sanitize_email() on the whole string strips the brackets and the
