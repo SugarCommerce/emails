@@ -145,6 +145,10 @@ final class Registry {
 	 *     @type string          $template    A design of its own, by name.
 	 *     @type string|callable $recipient   `customer` (the default), `admin`,
 	 *                                        or a callable given the record.
+	 *     @type string          $to          Who a callable recipient is, in
+	 *                                        words, for the card's pill: "To
+	 *                                        whoever started it". None, and
+	 *                                        the card has no pill.
 	 *     @type string          $context     What it is about.
 	 *     @type bool            $enabled     Whether it is sent until the
 	 *                                        site says otherwise.
@@ -413,6 +417,7 @@ final class Registry {
 				// whichever the site chose for all its emails.
 				'template'    => '',
 				'recipient'   => 'customer',
+				'to'          => '',
 				'context'     => $this->mailer->contexts()->default(),
 				'enabled'     => true,
 

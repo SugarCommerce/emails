@@ -1033,8 +1033,16 @@ final class MailerTest extends TestCase {
 			'To the site, unless an address is typed in its Send to box.'
 		);
 
-		// One whose recipient is worked out in code goes to whoever that says.
+		// One whose recipient is worked out in code goes to whoever that says,
+		// and has a pill only when it says in words who that is.
 		$this->assertNull( $mailer->panels()->to( static fn(): string => 'a@example.test' ) );
+		$this->assertSame(
+			[
+				'kind'  => 'site',
+				'label' => 'To whoever started it',
+			],
+			$mailer->panels()->to( static fn(): string => 'a@example.test', 'To whoever started it' )
+		);
 	}
 
 	// An email's own settings ----------------------------------------------

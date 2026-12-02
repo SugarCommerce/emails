@@ -182,7 +182,7 @@ final class Panels {
 				'on'    => $this->mailer->label( 'on' ),
 				'off'   => $this->mailer->label( 'off' ),
 			],
-			'to'          => $this->to( $email['recipient'] ?? 'customer' ),
+			'to'          => $this->to( $email['recipient'] ?? 'customer', (string) ( $email['to'] ?? '' ) ),
 
 			// The Look card's footer travels with a Preview, and is lines
 			// of text: sent as plain text it would arrive as one.
@@ -193,10 +193,12 @@ final class Panels {
 	/**
 	 * Who an email goes to, as the card's pill says it.
 	 *
-	 * Only for the two it can be said of. An email with a recipient worked
-	 * out in code goes to whoever that says, and has no pill.
+	 * For the two it can be said of, and for an email whose recipient is
+	 * worked out in code when it says in words who that is (its `to`). One
+	 * that does not goes to whoever the code says, and has no pill.
 	 *
-	 * @param mixed $recipient `admin`, `customer`, or a callable.
+	 * @param mixed  $recipient `admin`, `customer`, or a callable.
+	 * @param string $to        Who a callable recipient is, in words.
 	 *
 	 * @return array<string, string>|null `kind` (`site` or `customer`),
 	 *                                    `label`; and for the site, the
@@ -204,7 +206,7 @@ final class Panels {
 	 *                                    replaces it with, and `address`,
 	 *                                    the words read out with one.
 	 */
-	public function to( mixed $recipient ): ?array {
+	public function to( mixed $recipient, string $to = '' ): ?array {
 		if ( 'admin' === $recipient ) {
 			return [
 				'kind'    => 'site',
@@ -218,6 +220,15 @@ final class Panels {
 			return [
 				'kind'  => 'customer',
 				'label' => $this->mailer->label( 'to_customer' ),
+			];
+		}
+
+		// Somebody at the site the code picks -- whoever asked for
+		// something -- with no address to type in instead.
+		if ( '' !== trim( $to ) ) {
+			return [
+				'kind'  => 'site',
+				'label' => trim( $to ),
 			];
 		}
 
