@@ -1002,7 +1002,15 @@ final class MailerTest extends TestCase {
 			$receipt['default']
 		);
 		$this->assertSame( 'When paid.', $receipt['summary'] );
-		$this->assertSame( 'To the customer', $receipt['meta'] );
+		$this->assertSame(
+			[
+				'kind'  => 'customer',
+				'label' => 'To the customer',
+			],
+			$receipt['to'],
+			'Who it goes to, as a kind and not only words.'
+		);
+		$this->assertArrayNotHasKey( 'meta', $receipt );
 		$this->assertTrue( $receipt['collapsed'] );
 		$this->assertIsCallable( $receipt['actions']['preview'] );
 		$this->assertIsCallable( $receipt['actions']['test'] );
@@ -1014,7 +1022,168 @@ final class MailerTest extends TestCase {
 		$this->assertSame( [ 'enabled', 'recipient', 'subject', 'heading', 'body' ], array_keys( $sale['fields'] ) );
 		$this->assertSame( 'admin@example.test', $sale['fields']['recipient']['placeholder'] );
 		$this->assertSame( 0, $sale['default']['enabled'] );
-		$this->assertSame( 'To you', $sale['meta'] );
+		$this->assertSame(
+			[
+				'kind'    => 'site',
+				'label'   => 'To you',
+				'field'   => 'recipient',
+				'address' => 'To %s',
+			],
+			$sale['to'],
+			'To the site, unless an address is typed in its Send to box.'
+		);
+
+		// One whose recipient is worked out in code goes to whoever that says.
+		$this->assertNull( $mailer->panels()->to( static fn(): string => 'a@example.test' ) );
+	}
+
+	// An email's own settings ----------------------------------------------
+
+	/**
+	 * A summary that registers how often it goes and on which day.
+	 *
+	 * @param array<string, mixed> $config Anything else for the mailer.
+	 *
+	 * @return Mailer
+	 */
+	private function with_own_settings( array $config = [] ): Mailer {
+		return $this->mailer(
+			static function ( Mailer $mailer ): void {
+				$mailer->register_email(
+					'summary',
+					[
+						'label'     => 'Summary',
+						'subject'   => 'S',
+						'body'      => 'B',
+						'recipient' => 'admin',
+						'fields'    => [
+							'frequency' => [
+								'type'    => 'select',
+								'label'   => 'How often',
+								'options' => [
+									'weekly'  => 'Weekly',
+									'monthly' => 'Monthly',
+								],
+								'default' => 'weekly',
+							],
+							'day'       => [
+								'type'      => 'select',
+								'options'   => [ 1 => 'Monday', 3 => 'Wednesday' ],
+								'default'   => static fn(): int => (int) ( $GLOBALS['re_options']['start_of_week'] ?? 1 ),
+								'show_when' => [ 'frequency' => 'weekly' ],
+							],
+							'note'      => [
+								'type'     => 'text',
+								'default'  => '',
+								'sanitize' => static fn( $value ): string => strtoupper( (string) $value ),
+							],
+							'subject'   => [ 'type' => 'text', 'default' => 'Not mine to take' ],
+							'broken'    => 'not a field',
+						],
+					]
+				);
+			},
+			$config
+		);
+	}
+
+	public function test_an_email_s_own_settings_are_on_its_panel_under_the_switch(): void {
+		$GLOBALS['re_options']['start_of_week'] = 3;
+
+		$panel = $this->with_own_settings()->fields()['email_summary'];
+
+		$this->assertSame( [ 'enabled', 'frequency', 'day', 'note', 'recipient', 'subject', 'heading', 'body' ], array_keys( $panel['fields'] ), 'Under the switch; a part every panel has is not replaced, and a broken one is left out.' );
+		$this->assertSame( 'How often', $panel['fields']['frequency']['label'] );
+		$this->assertSame( [ 'frequency' => 'weekly' ], $panel['fields']['day']['show_when'] );
+		$this->assertSame( 'weekly', $panel['default']['frequency'] );
+		$this->assertSame( '3', $panel['default']['day'], 'A callable default, asked when the panel is drawn.' );
+		$this->assertSame( '3', $panel['fields']['day']['default'] );
+		$this->assertSame( 'S', $panel['default']['subject'] );
+	}
+
+	public function test_an_email_s_own_setting_is_read_back_as_saved_or_its_default(): void {
+		$GLOBALS['re_options']['start_of_week'] = 1;
+
+		$mailer = $this->with_own_settings();
+		$sender = $mailer->sender();
+
+		// Never saved: the defaults, a callable one following what it follows.
+		$this->assertSame( 'weekly', $sender->setting( 'summary', 'frequency' ) );
+		$this->assertSame( '1', $sender->setting( 'summary', 'day' ) );
+
+		$GLOBALS['re_options']['start_of_week'] = 3;
+		$this->assertSame( '3', $sender->setting( 'summary', 'day' ) );
+
+		// Saved beside the subject, as the panel saves it.
+		$this->saved(
+			[
+				'email_summary' => [
+					'enabled'   => 1,
+					'frequency' => 'monthly',
+					'day'       => '1',
+					'note'      => 'quiet',
+					'subject'   => 'Mine',
+				],
+			]
+		);
+
+		$this->assertSame( 'monthly', $sender->setting( 'summary', 'frequency' ) );
+		$this->assertSame( '1', $sender->setting( 'summary', 'day' ) );
+		$this->assertSame( 'QUIET', $sender->setting( 'summary', 'note' ), 'Through its sanitize callable.' );
+		$this->assertSame( 'Mine', $sender->wording( 'summary' )['subject'], 'The wording is read as it always was.' );
+
+		// Not among the options: the default.
+		$this->saved( [ 'email_summary' => [ 'frequency' => 'hourly' ] ] );
+		$this->assertSame( 'weekly', $sender->setting( 'summary', 'frequency' ) );
+
+		// Nobody registered it.
+		$this->assertNull( $sender->setting( 'summary', 'subject' ) );
+		$this->assertNull( $sender->setting( 'summary', 'nothing' ) );
+		$this->assertNull( $sender->setting( 'nobody', 'frequency' ) );
+	}
+
+	public function test_an_email_s_own_settings_survive_filling_the_blanks(): void {
+		$this->saved(
+			[
+				'email_summary' => [
+					'frequency' => 'monthly',
+					'subject'   => '',
+				],
+			]
+		);
+
+		$mailer = $this->with_own_settings();
+		$mailer->panels()->fill_blanks();
+
+		$this->assertSame( 'monthly', $GLOBALS['re_options']['shop_settings']['email_summary']['frequency'] );
+		$this->assertSame( 'S', $GLOBALS['re_options']['shop_settings']['email_summary']['subject'] );
+		$this->assertSame( 'monthly', $mailer->sender()->setting( 'summary', 'frequency' ) );
+	}
+
+	public function test_tags_work_in_the_heading(): void {
+		$mailer = $this->mailer(
+			static function ( Mailer $mailer ): void {
+				$mailer->register_email(
+					'receipt',
+					[
+						'subject' => 'Order {order_number}',
+						'heading' => 'Thanks, {customer_name}',
+						'body'    => 'Body.',
+					]
+				);
+			}
+		);
+
+		$this->assertTrue( $mailer->send( 'receipt', 5 ) );
+
+		$html = $this->last_mail()['message'];
+
+		$this->assertStringContainsString( 'Thanks, Jane &lt;b&gt;Doe&lt;/b&gt;', $html, 'Filled in, and as words.' );
+		$this->assertStringNotContainsString( '{customer_name}', $html );
+
+		$preview = $mailer->actions()->preview( 'receipt' )( [] );
+
+		$this->assertStringContainsString( 'Thanks, Sam &lt;i&gt;Ple&lt;/i&gt;', html_entity_decode( $preview['data']['html'], ENT_QUOTES ) );
 	}
 
 	public function test_blank_parts_are_filled_and_written_ones_kept(): void {

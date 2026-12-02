@@ -46,6 +46,66 @@ trait Settings {
 	}
 
 	/**
+	 * One of an email's own settings -- one registered under `fields`,
+	 * such as how often a summary goes: what its panel saved, or the
+	 * field's default.
+	 *
+	 * Read as the panel would draw it. A saved value that is not among the
+	 * field's `options` (an option since taken away, a value written some
+	 * other way) is the default, and a field with a `sanitize` callable has
+	 * the value passed through it.
+	 *
+	 * @param string $id  The email.
+	 * @param string $key The setting, as it was registered.
+	 *
+	 * @return mixed Null for an email or a setting nobody registered.
+	 */
+	public function setting( string $id, string $key ): mixed {
+		$email = $this->mailer->registry()->get( $id );
+		$key   = sanitize_key( $key );
+		$field = $email['fields'][ $key ] ?? null;
+
+		if ( ! is_array( $field ) ) {
+			return null;
+		}
+
+		$default = self::own_default( $field );
+		$saved   = $this->mailer->store()->saved( (string) $email['setting'] );
+
+		if ( null === $saved || ! array_key_exists( $key, $saved ) ) {
+			return $default;
+		}
+
+		$value = $saved[ $key ];
+
+		if ( is_array( $field['options'] ?? null ) ) {
+			return is_scalar( $value ) && array_key_exists( (string) $value, $field['options'] ) ? (string) $value : $default;
+		}
+
+		return is_callable( $field['sanitize'] ?? null ) ? call_user_func( $field['sanitize'], $value ) : $value;
+	}
+
+	/**
+	 * What one of an email's own settings is until its panel is saved.
+	 *
+	 * A callable is asked each time, so a default that follows something
+	 * else -- the site's first day of the week -- goes on following it.
+	 *
+	 * @param array<string, mixed> $field The field, as registered.
+	 *
+	 * @return mixed
+	 */
+	public static function own_default( array $field ): mixed {
+		$default = $field['default'] ?? null;
+
+		if ( is_callable( $default ) && ! is_string( $default ) ) {
+			$default = call_user_func( $default );
+		}
+
+		return is_array( $field['options'] ?? null ) && is_scalar( $default ) ? (string) $default : $default;
+	}
+
+	/**
 	 * What the site owner has written for an email, as Emails reads it.
 	 *
 	 * Without `enabled`, which Emails would act on by quietly not sending.

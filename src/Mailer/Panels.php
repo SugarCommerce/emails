@@ -26,6 +26,14 @@ use SugarCommerce\Emails\Mailer;
  * `email_editor` field wp-field-kit draws.
  */
 final class Panels {
+	/**
+	 * What every email's panel saves, which an email's own settings cannot
+	 * be called.
+	 *
+	 * @var array<int, string>
+	 */
+	public const array PARTS = [ 'enabled', 'recipient', 'subject', 'heading', 'body' ];
+
 
 	/**
 	 * Construct.
@@ -149,6 +157,11 @@ final class Panels {
 	 * inside, for the one somebody came to change -- every card open is a
 	 * tab four screens long.
 	 *
+	 * Who it goes to is a pill, and the field kit is told which kind of
+	 * recipient it is, not only the words, so it draws the mark that means
+	 * it: the site, the customer, or -- for an email to the site with an
+	 * address typed into its Send to box -- that address.
+	 *
 	 * For an email that draws its own panel, too, so it reads like the
 	 * others.
 	 *
@@ -158,8 +171,6 @@ final class Panels {
 	 * @return array<string, mixed> Field configuration, to merge in.
 	 */
 	public function header( array $email ): array {
-		$who = $email['recipient'] ?? 'customer';
-
 		return [
 			'collapsed'   => true,
 			'summary'     => (string) ( $email['description'] ?? '' ),
@@ -171,17 +182,72 @@ final class Panels {
 				'on'    => $this->mailer->label( 'on' ),
 				'off'   => $this->mailer->label( 'off' ),
 			],
-
-			// Only for the two it can be said of. An email with a
-			// recipient worked out in code goes to whoever that says.
-			'meta'        => 'admin' === $who
-				? $this->mailer->label( 'to_admin' )
-				: ( 'customer' === $who ? $this->mailer->label( 'to_customer' ) : '' ),
+			'to'          => $this->to( $email['recipient'] ?? 'customer' ),
 
 			// The Look card's footer travels with a Preview, and is lines
 			// of text: sent as plain text it would arrive as one.
 			'action_rich' => [ 'look_footer' ],
 		];
+	}
+
+	/**
+	 * Who an email goes to, as the card's pill says it.
+	 *
+	 * Only for the two it can be said of. An email with a recipient worked
+	 * out in code goes to whoever that says, and has no pill.
+	 *
+	 * @param mixed $recipient `admin`, `customer`, or a callable.
+	 *
+	 * @return array<string, string>|null `kind` (`site` or `customer`),
+	 *                                    `label`; and for the site, the
+	 *                                    `field` an address typed in
+	 *                                    replaces it with, and `address`,
+	 *                                    the words read out with one.
+	 */
+	public function to( mixed $recipient ): ?array {
+		if ( 'admin' === $recipient ) {
+			return [
+				'kind'    => 'site',
+				'label'   => $this->mailer->label( 'to_admin' ),
+				'field'   => 'recipient',
+				'address' => $this->mailer->label( 'to_address' ),
+			];
+		}
+
+		if ( 'customer' === $recipient ) {
+			return [
+				'kind'  => 'customer',
+				'label' => $this->mailer->label( 'to_customer' ),
+			];
+		}
+
+		return null;
+	}
+
+	/**
+	 * An email's own settings, as it can have them: each a field
+	 * configuration under a key, none in place of a part every panel has.
+	 *
+	 * Drawn on its panel under the switch and saved in its setting beside
+	 * the subject. Each has a `default`: a value, or a callable returning
+	 * one. Read back with Sender::setting().
+	 *
+	 * @param mixed $fields What it was registered with.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	public static function own_fields( mixed $fields ): array {
+		$own = [];
+
+		foreach ( is_array( $fields ) ? $fields : [] as $key => $config ) {
+			$key = sanitize_key( (string) $key );
+
+			if ( '' !== $key && is_array( $config ) && ! in_array( $key, self::PARTS, true ) ) {
+				$own[ $key ] = $config;
+			}
+		}
+
+		return $own;
 	}
 
 	/**
@@ -248,6 +314,13 @@ final class Panels {
 				'default' => $default['enabled'],
 			],
 		];
+
+		// Its own settings -- how often, which day -- under the switch, as
+		// a summary's are: they say when it goes, and the wording follows.
+		foreach ( (array) ( $email['fields'] ?? [] ) as $key => $config ) {
+			$default[ $key ] = Sender::own_default( $config );
+			$parts[ $key ]   = [ 'default' => $default[ $key ] ] + $config;
+		}
 
 		// Only an email to the site can be pointed somewhere else. One to
 		// a customer goes to the customer, and a box that did nothing

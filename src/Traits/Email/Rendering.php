@@ -13,6 +13,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\Emails\Traits\Email;
 
 use SugarCommerce\Emails\Render\Processor;
+use SugarCommerce\Emails\Tags;
 use SugarCommerce\Emails\Templates;
 use SugarCommerce\Text\Display\Color;
 
@@ -48,12 +49,16 @@ trait Rendering {
 		$problems  = array_merge( $problems, $processor->problems() );
 		$unknown   = array_merge( $unknown, $processor->unknown() );
 
+		// The heading too, as words: a summary's says which period it is.
+		$title    = $this->titled( fn( string $tag ): string => $processor->plain( $tag, $this->data ) );
+		$problems = array_merge( $problems, $processor->problems() );
+
 		$body = $processor->process( $this->content, $this->data );
 
 		$this->problems = array_merge( $problems, $processor->problems() );
 		$this->unknown  = array_values( array_unique( array_merge( $unknown, $processor->unknown() ) ) );
 
-		return $this->wrap( $body, $this->resolved_subject, $preheader );
+		return $this->wrap( $body, $this->resolved_subject, $preheader, $title );
 	}
 
 	/**
@@ -67,8 +72,40 @@ trait Rendering {
 		return $this->wrap(
 			$processor->preview( $this->content ),
 			self::one_line( $processor->preview( $this->subject ) ),
-			self::one_line( wp_strip_all_tags( $processor->preview( $this->preheader ) ) )
+			self::one_line( wp_strip_all_tags( $processor->preview( $this->preheader ) ) ),
+			$this->titled( static fn( string $text ): string => wp_specialchars_decode( wp_strip_all_tags( $processor->preview( $text ) ), ENT_QUOTES ) )
 		);
+	}
+
+	/**
+	 * The heading, with its tags filled in, or null when there is none and
+	 * the subject stands in for it.
+	 *
+	 * Only the tags this email has. A heading is often built in code from
+	 * a record -- `Order {A1B2}` -- and braces that are not a tag stay as
+	 * they were written.
+	 *
+	 * @param callable $fill Given one tag, `{name}`, returns its value.
+	 *
+	 * @return string|null
+	 */
+	private function titled( callable $fill ): ?string {
+		$title = $this->context['title'] ?? null;
+
+		if ( ! is_string( $title ) || ! preg_match_all( '/\{([a-z0-9_]+)\}/i', $title, $found ) ) {
+			return is_string( $title ) ? $title : null;
+		}
+
+		$known  = Tags::groups( $this->groups );
+		$values = [];
+
+		foreach ( array_unique( $found[1] ) as $name ) {
+			if ( isset( $known[ $name ] ) ) {
+				$values[ '{' . $name . '}' ] = (string) $fill( '{' . $name . '}' );
+			}
+		}
+
+		return [] === $values ? $title : self::one_line( strtr( $title, $values ) );
 	}
 
 	/**
@@ -76,11 +113,13 @@ trait Rendering {
 	 *
 	 * @param string $body      The body, with its tags filled in.
 	 * @param string $subject   The subject, with its tags filled in.
-	 * @param string $preheader The inbox line, with its tags filled in.
+	 * @param string      $preheader The inbox line, with its tags filled in.
+	 * @param string|null $title     The heading, with its tags filled in;
+	 *                               null for the subject.
 	 *
 	 * @return string
 	 */
-	private function wrap( string $body, string $subject, string $preheader = '' ): string {
+	private function wrap( string $body, string $subject, string $preheader = '', ?string $title = null ): string {
 		$shell = Templates::get( $this->template );
 
 		$replacements = array_merge(
@@ -93,6 +132,7 @@ trait Rendering {
 				'subject'  => $subject,
 			],
 			$this->context,
+			null === $title ? [] : [ 'title' => $title ],
 			[ 'content' => $body ]
 		);
 

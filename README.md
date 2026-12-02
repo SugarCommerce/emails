@@ -159,6 +159,27 @@ email to the site, `recipient` under `{key_prefix}{email}` (`email_receipt`). A 
 email switched off returns `true` without sending. Register the old body under `earlier` and a saved copy nobody
 edited is replaced by the new wording.
 
+**Settings of an email's own.** An email that needs more than its wording -- how often a summary goes, on which
+day -- registers them as `fields`, field configurations by key. They are drawn on its panel under the switch and saved
+in its setting beside the subject; `default` is a value or a callable (asked each time, so a default can follow
+something else), and `$mailer->sender()->setting( $id, $key )` reads one back: what was saved, or the default when
+nothing was or when a saved value is not among the field's `options`; a `sanitize` callable is applied to the rest. A
+key every panel has already (`enabled`, `recipient`, `subject`, `heading`, `body`) is left out.
+
+```php
+$mailer->register_email( 'summary', [
+	'recipient' => 'admin',
+	'context'   => 'period',
+	'heading'   => '{summary_title}', // tags work in the heading, as in the subject
+	'fields'    => [
+		'frequency' => [ 'type' => 'select', 'label' => 'How often', 'options' => [ 'weekly' => 'Weekly', 'monthly' => 'Monthly' ], 'default' => 'weekly' ],
+		'day'       => [ 'type' => 'select', 'label' => 'Day', 'options' => $days, 'default' => fn() => (string) get_option( 'start_of_week' ), 'show_when' => [ 'frequency' => 'weekly' ] ],
+	],
+] );
+
+$mailer->sender()->setting( 'summary', 'frequency' ); // 'weekly' until the panel is saved
+```
+
 **Recipients.** `customer` (the record's `email`, then `customer_email`), `admin` (the panel's Send to box, then the
 `admin_email` key, then the site's address) or a callable. Everything comes from `from_name` / `from_address`, with a
 Reply-To from `reply_to` when it is elsewhere; empty is the site's name at `wordpress@` its domain.
@@ -198,7 +219,10 @@ one. The footer is what is typed in its box; left empty it is `default_footer` (
 and no footer when the plugin gives none. A heading alignment or a footer switch saved before is not read.
 
 **The settings screen.** `$mailer->fields()` is one `email_editor` field per email for wp-register-setting-fields and
-wp-field-kit; `$mailer->look_card()->sections()` and `->fields()` are the Look card: a picture and a name for each design (what it
+wp-field-kit, folded to a header that says whether it is on, when it is sent (its `description`, best begun "When
+…") and who it goes to: a `to` pill of a kind the field kit draws by meaning -- `site` ("To you", the label
+`to_admin`), `customer` (`to_customer`), and for an email to the site with an address in its Send to box, that address.
+`$mailer->panels()->header( $email )` is that header for an email that draws its own panel; `$mailer->look_card()->sections()` and `->fields()` are the Look card: a picture and a name for each design (what it
 is like in a tooltip), the colour, the logo with Small / Medium / Large over it (the field kit's image `sizes`, stored
 under `logo_height`), the footer, and the email itself -- beside the controls on a wide screen and held in view while
 they scroll, under them on a narrow one -- redrawn as the controls change. Call `$mailer->panels()->fill_blanks()` before the screen draws. Every word can be replaced through

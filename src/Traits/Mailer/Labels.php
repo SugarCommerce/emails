@@ -64,6 +64,8 @@ trait Labels {
 			'off'                => __( 'Off', 'sugarcommerce' ),
 			'to_admin'           => __( 'To you', 'sugarcommerce' ),
 			'to_customer'        => __( 'To the customer', 'sugarcommerce' ),
+			/* translators: %s: the email addresses an email is sent to. */
+			'to_address'         => __( 'To %s', 'sugarcommerce' ),
 			'design'             => __( 'Design', 'sugarcommerce' ),
 
 			// Its buttons.

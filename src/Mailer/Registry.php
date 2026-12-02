@@ -153,6 +153,9 @@ final class Registry {
 	 *                                        returning fields of its own.
 	 *     @type string[]        $earlier     Bodies it shipped with before,
 	 *                                        word for word. See untouched().
+	 *     @type array           $fields      Settings of its own, on its panel:
+	 *                                        field configurations by key. See
+	 *                                        Panels::own_fields().
 	 * }
 	 *
 	 * @return bool False when it has no name. True when it was registered,
@@ -418,9 +421,12 @@ final class Registry {
 				'setting'     => $this->mailer->store()->email_key( $id ),
 				'panel'       => true,
 				'earlier'     => [],
+				'fields'      => [],
 			],
 			$args
 		);
+
+		$email['fields'] = Panels::own_fields( $email['fields'] );
 
 		$group = $this->mailer->contexts()->group( (string) $email['context'] );
 
