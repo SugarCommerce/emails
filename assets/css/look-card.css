@@ -1,8 +1,7 @@
 /**
  * The Look card of sugarcommerce/emails.
  *
- * The pictures of each design, and the email drawn beside the controls --
- * under them on a narrow screen.
+ * The pictures of each design, and the email drawn under the controls.
  */
 
 /* -------------------------------------------------------------------------
@@ -251,47 +250,57 @@ details[open] > summary .sugarcommerce-emails-card-caption {
 }
 
 /* -------------------------------------------------------------------------
- * The email beside the controls
+ * The designs, side by side
  *
- * On a wide screen the card is the controls on the left and the email on
- * the right, held in view while the controls are scrolled; on a narrow one
- * the email is under them, as it is drawn.
- *
- * The card's grid is the field kit's: two columns, every field a row. Here
- * it gets a third for the email, which spans every row. The rows are given
- * -- a dozen sized to what is in them and a last one that takes up the
- * rest -- so the email's height lands in that last row and does not pull
- * the controls apart; and their gap is a margin under each control, since
- * a gap between a dozen mostly empty rows would add up.
+ * Five equal columns, each picture the width of its card and the same
+ * shape in every one, the name on one line under it. Left to the grid's
+ * own sizing the cards came out uneven and the pictures thin slivers.
  * ---------------------------------------------------------------------- */
 
-@media screen and (min-width: 1200px) {
-	.field-kit__settings-card-fields:has(.sugarcommerce-emails-look-preview) {
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr);
-		grid-template-rows: repeat(12, auto) 1fr;
-		column-gap: 32px;
-		row-gap: 0;
+@media screen and (min-width: 782px) {
+	.field-kit__cards:has(.sugarcommerce-emails-look) {
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+		gap: 12px;
 	}
+}
 
-	.field-kit__settings-card-fields:has(.sugarcommerce-emails-look-preview) > * {
-		grid-column: 1 / 3;
-		margin-bottom: 18px;
+.field-kit__cards:has(.sugarcommerce-emails-look) .field-kit__card {
+	min-width: 0;
+}
+
+.field-kit__cards:has(.sugarcommerce-emails-look) .sugarcommerce-emails-look {
+	box-sizing: border-box;
+	width: 100%;
+	aspect-ratio: 4 / 3;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+}
+
+.field-kit__cards:has(.sugarcommerce-emails-look) .sugarcommerce-emails-look__page {
+	width: 100%;
+}
+
+/* The name on one line beside the others; on a phone, where three share
+   the width, it may take two rather than lose its end. */
+@media screen and (min-width: 782px) {
+	.field-kit__cards:has(.sugarcommerce-emails-look) .field-kit__card-title {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
+}
 
-	.field-kit__settings-card-fields:has(.sugarcommerce-emails-look-preview) > .field-kit__field--half {
-		grid-column: span 1;
-	}
+/* Compact is a narrower note, but not so narrow it reads as a sliver. */
+.field-kit__cards:has(.sugarcommerce-emails-look) .sugarcommerce-emails-look--notification {
+	padding-inline: 16%;
+}
 
-	.field-kit__settings-card-fields > .field-kit__field:has(.sugarcommerce-emails-look-preview) {
-		position: sticky;
-
-		/* Under the admin bar, with room to breathe. */
-		top: 48px;
-		grid-column: 3;
-		grid-row: 1 / -1;
-		align-self: start;
-		margin-bottom: 0;
-	}
+/* The email under the controls, the width of the card: drawn as a reader on
+   a computer sees it. Beside the controls it had a third of the card, and
+   showed the phone layout at full size. */
+.sugarcommerce-emails-look-preview iframe {
+	width: 100%;
 }
 
 @media (prefers-reduced-motion: reduce) {
