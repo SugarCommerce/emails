@@ -25,6 +25,24 @@ use SugarCommerce\Text\Text;
 class Templates {
 
 	/**
+	 * Designs the library no longer ships, and the one each is drawn in now.
+	 *
+	 * Plain is Compact -- the other plain page -- and Invoice is Banner,
+	 * the design every site starts in. Asked for by name -- saved on a
+	 * settings screen, or registered with an email -- each is drawn in the
+	 * one it points to, a theme's copy of that one included; a design a
+	 * plugin registers under one of these names with a file of its own is
+	 * still its own.
+	 *
+	 * @since 1.0.0
+	 * @var array<string, string>
+	 */
+	public const array RETIRED = [
+		'plain'   => 'notification',
+		'invoice' => 'default',
+	];
+
+	/**
 	 * Base templates directory
 	 *
 	 * @since 1.0.0
@@ -78,6 +96,11 @@ class Templates {
 		// the templates directory nor in the theme, and it is what the
 		// plugin that registered it asked for by that name.
 		$html = self::get_registered_template( $template );
+
+		// A design that has gone is drawn in the one nearest it.
+		if ( ! $html && isset( self::RETIRED[ $template ] ) ) {
+			$template = self::RETIRED[ $template ];
+		}
 
 		// Check theme override first
 		if ( ! $html ) {

@@ -164,7 +164,10 @@ final class MailerTest extends TestCase {
 
 		// Before ready(): kept, not added.
 		$mailer->register_tag( 'order_number', [ 'callback' => static fn(): string => 'REPLACED' ] );
-		$mailer->register_email( 'review', [ 'subject' => 'Review', 'body' => 'Tell us.' ] );
+		$mailer->register_email( 'review', [
+			'subject' => 'Review',
+			'body' => 'Tell us.',
+		] );
 
 		$this->assertSame( [], Tags::group( 'shop' ) );
 
@@ -220,7 +223,10 @@ final class MailerTest extends TestCase {
 		$mailer->ready();
 
 		$this->assertFalse( $mailer->register_tag( 'nothing', [] ) );
-		$this->assertFalse( $mailer->register_tag( 'stray', [ 'context' => 'booking', 'callback' => 'strval' ] ) );
+		$this->assertFalse( $mailer->register_tag( 'stray', [
+			'context' => 'booking',
+			'callback' => 'strval',
+		] ) );
 		$this->assertSame( 'shop_register_email_tag', $GLOBALS['re_wrong'][0][0] );
 		$this->assertStringContainsString( '&quot;booking&quot;', $GLOBALS['re_wrong'][0][1] );
 		$this->assertStringContainsString( 'shop_email_contexts', $GLOBALS['re_wrong'][0][1] );
@@ -244,7 +250,10 @@ final class MailerTest extends TestCase {
 		$mailer = $this->mailer();
 		$mailer->ready();
 
-		$this->assertTrue( $mailer->register_tag( 'booking_id', [ 'context' => 'booking', 'callback' => static fn( $b ): string => 'B' . $b->id ] ) );
+		$this->assertTrue( $mailer->register_tag( 'booking_id', [
+			'context' => 'booking',
+			'callback' => static fn( $b ): string => 'B' . $b->id,
+		] ) );
 		$this->assertSame( 'B3', Tags::get( 'bookings', 'booking_id' )->render( 3 ) );
 		$this->assertSame( 'shop', $mailer->contexts()->group( 'order' ) );
 		$this->assertSame( '', $mailer->contexts()->group( 'nothing' ) );
@@ -333,7 +342,12 @@ final class MailerTest extends TestCase {
 	}
 
 	public function test_the_list_of_emails_says_what_each_would_be_sent_with(): void {
-		$this->saved( [ 'email_admin_sale' => [ 'enabled' => 0, 'subject' => 'Ka-ching' ] ] );
+		$this->saved( [
+			'email_admin_sale' => [
+				'enabled' => 0,
+				'subject' => 'Ka-ching',
+			],
+		] );
 
 		$emails = $this->mailer()->emails();
 
@@ -348,7 +362,12 @@ final class MailerTest extends TestCase {
 	// Sending --------------------------------------------------------------
 
 	public function test_an_email_is_sent_with_the_saved_wording_about_the_record(): void {
-		$this->saved( [ 'email_receipt' => [ 'subject' => 'Saved {order_number}', 'body' => 'Saved for {customer_name}.' ] ] );
+		$this->saved( [
+			'email_receipt' => [
+				'subject' => 'Saved {order_number}',
+				'body' => 'Saved for {customer_name}.',
+			],
+		] );
 
 		$this->assertTrue( $this->mailer()->send( 'receipt', 5 ) );
 
@@ -376,7 +395,10 @@ final class MailerTest extends TestCase {
 		$mailer = $this->mailer(
 			static function ( Mailer $mailer ): void {
 				$mailer->register_email( 'receipt', [ 'body' => 'x' ] );
-				$mailer->register_email( 'dormant', [ 'body' => 'x', 'enabled' => false ] );
+				$mailer->register_email( 'dormant', [
+					'body' => 'x',
+					'enabled' => false,
+				] );
 			}
 		);
 
@@ -389,7 +411,11 @@ final class MailerTest extends TestCase {
 	}
 
 	public function test_a_caller_can_change_the_recipient_subject_and_body(): void {
-		$this->mailer()->send( 'receipt', 5, [ 'to' => 'other@example.test', 'subject' => 'Given', 'body' => 'Given body' ] );
+		$this->mailer()->send( 'receipt', 5, [
+			'to' => 'other@example.test',
+			'subject' => 'Given',
+			'body' => 'Given body',
+		] );
 
 		$mail = $this->last_mail();
 
@@ -433,7 +459,10 @@ final class MailerTest extends TestCase {
 			$built = [ $id, $order->id ];
 		};
 
-		$this->assertTrue( $mailer->send( 'receipt', 5, [ 'attachments' => [ $terms ], 'cc' => 'partner@example.test' ] ) );
+		$this->assertTrue( $mailer->send( 'receipt', 5, [
+			'attachments' => [ $terms ],
+			'cc' => 'partner@example.test',
+		] ) );
 
 		$mail    = $this->last_mail();
 		$headers = implode( "\n", (array) $mail['headers'] );
@@ -493,7 +522,10 @@ final class MailerTest extends TestCase {
 		$this->assertSame( 'admin@example.test', $mailer->sender()->recipient( 'admin_sale', $this->orders[5] ) );
 
 		// The address the plugin keeps for itself, when it has one.
-		$keyed = Mailer::register( 'keyed', [ 'keys' => [ 'admin_email' => 'shop_email' ], 'contexts' => [ 'order' => [] ] ] );
+		$keyed = Mailer::register( 'keyed', [
+			'keys' => [ 'admin_email' => 'shop_email' ],
+			'contexts' => [ 'order' => [] ],
+		] );
 		$keyed->register_email( 'note', [ 'recipient' => 'admin' ] );
 		$GLOBALS['re_options']['keyed_settings'] = [ 'shop_email' => 'shop@example.test' ];
 		$this->assertSame( 'shop@example.test', $keyed->sender()->recipient( 'note', null ) );
@@ -595,13 +627,19 @@ final class MailerTest extends TestCase {
 		);
 		$this->assertSame( '', $mailer->sender()->identity()['reply_to'] );
 
-		$this->saved( [ 'email_from_address' => 'not-an-address', 'support' => 'help@example.test' ] );
+		$this->saved( [
+			'email_from_address' => 'not-an-address',
+			'support' => 'help@example.test',
+		] );
 		$this->assertSame( 'wordpress@example.test', $mailer->sender()->identity()['address'] );
 		$this->assertSame( 'help@example.test', $mailer->sender()->identity()['reply_to'] );
 	}
 
 	public function test_a_sent_email_and_a_test_both_come_from_the_site(): void {
-		$this->saved( [ 'email_from_name' => 'The Shop', 'email_from_address' => 'hello@example.test' ] );
+		$this->saved( [
+			'email_from_name' => 'The Shop',
+			'email_from_address' => 'hello@example.test',
+		] );
 
 		$mailer = $this->mailer();
 		$mailer->send( 'receipt', 5 );
@@ -641,11 +679,137 @@ final class MailerTest extends TestCase {
 		$this->assertSame( '#123456', $chosen['color'] );
 		$this->assertSame( 0, $chosen['logo'] );
 		$this->assertSame( 'medium', $chosen['logo_height'] );
-		$this->assertSame( 'center', $chosen['align'] );
-		$this->assertTrue( $chosen['footer_enabled'] );
+		$this->assertArrayNotHasKey( 'align', $chosen );
 	}
 
-	public function test_the_footer_is_the_default_until_one_is_written_and_can_be_switched_off(): void {
+	public function test_a_design_that_has_gone_is_drawn_in_the_nearest_one(): void {
+		$mailer = $this->mailer();
+
+		$this->assertSame( [ 'default', 'soft', 'mono', 'notification', 'dark' ], array_keys( $mailer->look()->templates() ) );
+
+		// Plain is Compact, Invoice is Banner.
+		foreach ( [
+			'plain' => 'notification',
+			'invoice' => 'default',
+			'mono' => 'mono',
+		] as $saved => $drawn ) {
+			$this->saved( [ 'email_template' => $saved ] );
+
+			$this->assertSame( $drawn, $mailer->look()->chosen()['template'], $saved );
+			$this->assertSame( $drawn, $mailer->look()->settings()['template'], $saved );
+		}
+
+		// Chosen on the card and not saved, the same.
+		$this->assertSame( 'notification', $mailer->look()->trying( [ 'template' => 'plain' ], static fn() => $mailer->look()->chosen()['template'] ) );
+
+		// A plugin that does not offer the nearest one: Banner.
+		$this->saved( [ 'email_template' => 'plain' ] );
+		$this->assertSame( 'default', $this->mailer( null, [ 'designs' => [ 'default', 'dark' ] ] )->look()->chosen()['template'] );
+	}
+
+	public function test_a_plugin_chooses_which_designs_it_offers(): void {
+		$mailer = $this->mailer( null, [ 'designs' => [ 'dark', 'default', 'nonsense' ] ] );
+
+		$this->assertSame( [ 'dark', 'default' ], array_keys( $mailer->look()->templates() ) );
+		$this->assertSame( [ 'dark', 'default' ], array_keys( $mailer->look_card()->fields()['email_template']['options'] ) );
+
+		// One not offered is not drawn.
+		$this->saved( [ 'email_template' => 'soft' ] );
+		$this->assertSame( 'default', $mailer->look()->chosen()['template'] );
+
+		// Out of its own list too, and another plugin's still come through.
+		add_filter(
+			'shop_email_templates',
+			static fn( array $templates ): array => $templates + [ 'letterhead' => [ 'label' => 'Letterhead' ] ]
+		);
+
+		$own = $this->mailer(
+			null,
+			[
+				'templates' => [
+					'a' => [ 'label' => 'A' ],
+					'b' => [ 'label' => 'B' ],
+				],
+				'designs'   => [ 'b' ],
+			]
+		);
+
+		$this->assertSame( [ 'b', 'letterhead' ], array_keys( $own->look()->templates() ) );
+
+		// Every card: a picture and a name, its words in a tooltip.
+		$design = $mailer->look_card()->fields()['email_template'];
+
+		$this->assertTrue( $design['tooltips'] );
+		$this->assertSame( 'Light words on a dark card.', $design['options']['dark']['description'] );
+		$this->assertStringContainsString( 'sugarcommerce-emails-look--dark', $design['options']['dark']['preview'] );
+	}
+
+	public function test_the_colour_is_the_themes_accent_until_one_is_chosen(): void {
+		// No palette: WordPress's admin blue.
+		$this->assertSame( '#2271b1', $this->mailer()->look()->colour() );
+
+		// The theme's primary, then its accent, by slug, wherever it is.
+		$GLOBALS['re_palette'] = [
+			[
+				'slug' => 'base',
+				'color' => '#FFFFFF',
+			],
+			[
+				'slug' => 'contrast',
+				'color' => '#111111',
+			],
+			[
+				'slug' => 'accent',
+				'color' => '#C2410C',
+			],
+			[
+				'slug' => 'primary',
+				'color' => 'var(--not-a-colour)',
+			],
+		];
+		$this->assertSame( '#c2410c', $this->mailer()->look()->colour() );
+
+		$GLOBALS['re_palette'][] = [
+			'slug' => 'primary',
+			'color' => '#0F766E',
+		];
+		$this->assertSame( '#0f766e', $this->mailer()->look()->colour() );
+
+		// Neither: the first that is not the page's white or the words' black.
+		$GLOBALS['re_palette'] = [
+			[
+				'slug' => 'base',
+				'color' => '#fff',
+			],
+			[
+				'slug' => 'contrast',
+				'color' => '#000000',
+			],
+			[
+				'slug' => 'brand',
+				'color' => '#6D28D9',
+			],
+			[
+				'slug' => 'other',
+				'color' => '#059669',
+			],
+		];
+
+		$mailer = $this->mailer();
+
+		$this->assertSame( '#6d28d9', $mailer->look()->colour() );
+		$this->assertSame( '#6d28d9', $mailer->look()->chosen()['color'] );
+		$this->assertSame( '#6d28d9', $mailer->look_card()->fields()['email_brand_color']['default'] );
+
+		// Only while nothing is saved.
+		$this->saved( [ 'email_brand_color' => '#123456' ] );
+		$this->assertSame( '#123456', $mailer->look()->chosen()['color'] );
+
+		// And a plugin that names its own keeps it.
+		$this->assertSame( '#abcdef', $this->mailer( null, [ 'colour' => '#ABCDEF' ] )->look()->colour() );
+	}
+
+	public function test_the_footer_is_the_default_while_the_box_is_empty(): void {
 		$mailer = $this->mailer(
 			null,
 			[
@@ -660,8 +824,37 @@ final class MailerTest extends TestCase {
 		$this->saved( [ 'email_footer' => "© {shop}\n\n" ] );
 		$this->assertSame( '© Example &lt;Shop&gt;', $mailer->look()->settings()['context']['footer'] );
 
-		$this->saved( [ 'email_footer' => 'Written', 'email_footer_enabled' => '0' ] );
+		// There is no switch: what was saved for one before is not read.
+		$this->saved( [
+			'email_footer' => 'Written',
+			'email_footer_enabled' => '0',
+		] );
+		$this->assertSame( 'Written', $mailer->look()->settings()['context']['footer'] );
+
+		$this->saved( [
+			'email_footer' => '',
+			'email_footer_enabled' => '0',
+		] );
+		$this->assertSame( 'Example Shop<br />1 High Street', $mailer->look()->settings()['context']['footer'] );
+	}
+
+	public function test_an_empty_footer_is_no_footer_without_a_default(): void {
+		$mailer = $this->mailer();
+
 		$this->assertSame( '', $mailer->look()->settings()['context']['footer'] );
+
+		$this->saved( [ 'email_footer' => "  \n " ] );
+		$this->assertSame( '', $mailer->look()->brand()['footer'] );
+		$this->assertStringNotContainsString( 'Example Shop', $mailer->look()->trying( [ 'footer' => '' ], static fn() => $mailer->look()->settings()['context']['footer'] ) );
+
+		$this->saved( [ 'email_footer' => 'Written' ] );
+		$this->assertSame( 'Written', $mailer->look()->settings()['context']['footer'] );
+
+		// The card's box says so, and has no switch beside it.
+		$field = $mailer->look_card()->fields()['email_footer'];
+
+		$this->assertSame( 'Your business name and address', $field['placeholder'] );
+		$this->assertStringContainsString( 'Leave it empty for none', $field['tooltip'] );
 	}
 
 	public function test_a_footer_without_a_filler_has_the_year_and_the_site(): void {
@@ -675,7 +868,10 @@ final class MailerTest extends TestCase {
 
 		$look = $this->mailer()->look();
 
-		$inside = $look->trying( [ 'color' => '#ABCDEF', 'nonsense' => 'x' ], static fn() => $look->chosen()['color'] );
+		$inside = $look->trying( [
+			'color' => '#ABCDEF',
+			'nonsense' => 'x',
+		], static fn() => $look->chosen()['color'] );
 
 		$this->assertSame( '#abcdef', $inside );
 		$this->assertSame( '#111111', $look->chosen()['color'] );
@@ -686,7 +882,8 @@ final class MailerTest extends TestCase {
 	public function test_an_email_can_have_a_design_of_its_own(): void {
 		$mailer = $this->mailer(
 			static function ( Mailer $mailer ): void {
-				$mailer->register_email( 'plain_one', [ 'template' => 'plain' ] );
+				$mailer->register_email( 'plain_one', [ 'template' => 'mono' ] );
+				$mailer->register_email( 'gone', [ 'template' => 'plain' ] );
 				$mailer->register_email( 'other', [] );
 			}
 		);
@@ -694,12 +891,18 @@ final class MailerTest extends TestCase {
 
 		$this->saved( [ 'email_template' => 'soft' ] );
 
-		$this->assertSame( 'plain', $look->brand( 'plain_one' )['template'] );
+		$this->assertSame( 'mono', $look->brand( 'plain_one' )['template'] );
+
+		// Registered with a design that has gone: the nearest.
+		$this->assertSame( 'notification', $look->brand( 'gone' )['template'] );
 		$this->assertSame( 'soft', $look->brand( 'other' )['template'] );
 
 		// Nothing saved against one email changes its design: the design
 		// is the site's, for all of them.
-		$this->saved( [ 'email_template' => 'soft', 'email_other' => [ 'template' => 'dark' ] ] );
+		$this->saved( [
+			'email_template' => 'soft',
+			'email_other' => [ 'template' => 'dark' ],
+		] );
 		$this->assertSame( 'soft', $look->brand( 'other' )['template'] );
 	}
 
@@ -757,8 +960,16 @@ final class MailerTest extends TestCase {
 	public function test_each_email_has_a_panel_made_from_its_registration(): void {
 		$mailer = $this->mailer(
 			static function ( Mailer $mailer ): void {
-				$mailer->register_email( 'receipt', [ 'label' => 'Receipt', 'subject' => 'S', 'body' => 'B', 'description' => 'When paid.' ] );
-				$mailer->register_email( 'admin_sale', [ 'recipient' => 'admin', 'enabled' => false ] );
+				$mailer->register_email( 'receipt', [
+					'label' => 'Receipt',
+					'subject' => 'S',
+					'body' => 'B',
+					'description' => 'When paid.',
+				] );
+				$mailer->register_email( 'admin_sale', [
+					'recipient' => 'admin',
+					'enabled' => false,
+				] );
 				$mailer->register_email( 'hidden', [ 'panel' => false ] );
 				$mailer->register_email( 'own', [ 'panel' => static fn( string $id ): array => [ 'custom_' . $id => [ 'type' => 'text' ] ] ] );
 			},
@@ -852,7 +1063,13 @@ final class MailerTest extends TestCase {
 	}
 
 	public function test_a_preview_is_of_the_card_as_it_stands_and_saves_nothing(): void {
-		$this->saved( [ 'email_receipt' => [ 'subject' => 'Saved', 'heading' => 'Saved heading', 'body' => 'Saved body' ] ] );
+		$this->saved( [
+			'email_receipt' => [
+				'subject' => 'Saved',
+				'heading' => 'Saved heading',
+				'body' => 'Saved body',
+			],
+		] );
 
 		$preview = $this->mailer()->actions()->preview( 'receipt' );
 
@@ -877,7 +1094,13 @@ final class MailerTest extends TestCase {
 		// The heading was emptied on the card: the saved one is not shown.
 		$this->assertStringNotContainsString( 'Saved heading', $html );
 		$this->assertStringNotContainsString( 'Saved body', $html );
-		$this->assertSame( [ 'email_receipt' => [ 'subject' => 'Saved', 'heading' => 'Saved heading', 'body' => 'Saved body' ] ], $GLOBALS['re_options']['shop_settings'] );
+		$this->assertSame( [
+			'email_receipt' => [
+				'subject' => 'Saved',
+				'heading' => 'Saved heading',
+				'body' => 'Saved body',
+			],
+		], $GLOBALS['re_options']['shop_settings'] );
 		$this->assertSame( [], $GLOBALS['re_mail'] );
 	}
 
@@ -958,10 +1181,13 @@ final class MailerTest extends TestCase {
 		$this->assertStringContainsString( 'class="sugarcommerce-emails-look-preview"', $html );
 		$this->assertStringContainsString( 'data-endpoint="https://example.test/wp-json/kit/v1/action"', $html );
 		$this->assertStringContainsString( 'data-action="shop_email_look_preview"', $html );
-		$this->assertStringContainsString( 'data-parts="email_template:look_template,email_brand_color:look_color,email_logo:look_logo,email_logo_height:look_logo_height,email_header_align:look_align,email_footer:look_footer,email_footer_enabled:look_footer_enabled"', $html );
+		$this->assertStringContainsString( 'data-parts="email_template:look_template,email_brand_color:look_color,email_logo:look_logo,email_logo_height:look_logo_height,email_footer:look_footer"', $html );
 		$this->assertStringContainsString( 'Drawing your receipt…', $html );
 
-		$result = $mailer->look_card()->preview( [ 'look_color' => '#00aa00', 'look_template' => 'dark' ] );
+		$result = $mailer->look_card()->preview( [
+			'look_color' => '#00aa00',
+			'look_template' => 'dark',
+		] );
 
 		$this->assertTrue( $result['success'] );
 		$this->assertStringContainsString( 'New order A-1001', html_entity_decode( $result['data']['html'], ENT_QUOTES ) );
@@ -985,7 +1211,10 @@ final class MailerTest extends TestCase {
 			[
 				'key_prefix' => 'mail_',
 				'contexts'   => [ 'order' => [ 'load' => fn( $id ) => $this->orders[ (int) $id ] ?? null ] ],
-				'emails'     => static fn( Mailer $mailer ) => $mailer->register_email( 'receipt', [ 'subject' => 'Other receipt', 'body' => 'Other.' ] ),
+				'emails'     => static fn( Mailer $mailer ) => $mailer->register_email( 'receipt', [
+					'subject' => 'Other receipt',
+					'body' => 'Other.',
+				] ),
 			]
 		);
 

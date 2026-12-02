@@ -12,6 +12,7 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\Emails\Mailer;
 
+use SugarCommerce\Text\Display\Color;
 use SugarCommerce\Text\Text;
 use SugarCommerce\Emails\Mailer;
 use SugarCommerce\Emails\Parts\Logo;
@@ -31,6 +32,13 @@ use SugarCommerce\Emails\Templates;
  * told about contrast.
  */
 final class Look {
+
+	/**
+	 * The colour of a site whose theme gives none: WordPress's admin blue.
+	 *
+	 * @var string
+	 */
+	public const string ADMIN_BLUE = '#2271b1';
 
 	/**
 	 * A look that has not been saved, while something is being drawn in it.
@@ -63,13 +71,26 @@ final class Look {
 		$templates = $this->mailer->config( 'templates' );
 		$templates = is_array( $templates ) ? $templates : self::library_templates();
 
+		// The designs a plugin offers, by name and in its order, out of the
+		// library's or its own list. Another plugin's, from the filter
+		// below, are offered as well.
+		$designs = $this->mailer->config( 'designs' );
+
+		if ( is_array( $designs ) ) {
+			$templates = array_replace(
+				array_intersect_key( array_flip( array_map( 'strval', $designs ) ), $templates ),
+				array_intersect_key( $templates, array_flip( array_map( 'strval', $designs ) ) )
+			);
+		}
+
 		/**
 		 * Filter the designs an email can be drawn in.
 		 *
 		 * Another plugin adds its own with the path of an .html file. The
 		 * file is a whole email with `{content}` where the wording goes; it
 		 * can also use `{title}`, `{logo}`, `{footer}`, `{color_primary}`,
-		 * `{color_on_primary}`, `{color_link}` and `{header_align}`.
+		 * `{color_on_primary}` and `{color_link}`. Where the heading and the
+		 * logo sit is the design's own.
 		 *
 		 *     $templates['letterhead'] = [
 		 *         'label'       => 'Letterhead',
@@ -106,10 +127,9 @@ final class Look {
 	 * is forgotten when it returns. Nothing is written anywhere.
 	 *
 	 * @param array<string, mixed> $look Any of `template`, `color`, `logo`
-	 *                                   (an attachment id), `logo_height`,
-	 *                                   `align`, `footer` and
-	 *                                   `footer_enabled`; and for one
-	 *                                   email's card, `no_heading`.
+	 *                                   (an attachment id), `logo_height`
+	 *                                   and `footer`; and for one email's
+	 *                                   card, `no_heading`.
 	 * @param callable             $draw What to run.
 	 *
 	 * @return mixed Whatever `$draw` returned.
@@ -139,7 +159,12 @@ final class Look {
 	/**
 	 * What the site chose on the Look card, or would have by default.
 	 *
-	 * @return array{template: string, color: string, logo: int, logo_height: string, align: string, footer: string, footer_enabled: bool}
+	 * Where the heading and the logo sit is each design's own, and a footer
+	 * box left empty is the default footer -- none, unless the plugin gives
+	 * one. What a site saved for either before (`header_align`,
+	 * `footer_enabled`) is not read.
+	 *
+	 * @return array{template: string, color: string, logo: int, logo_height: string, footer: string}
 	 */
 	public function chosen(): array {
 		$store = $this->mailer->store();
@@ -147,41 +172,62 @@ final class Look {
 		$read  = static fn( string $part, mixed $fallback ): mixed => $saved[ $store->key( $part ) ] ?? $fallback;
 
 		$look = [
-			'template'       => $read( 'template', '' ),
-			'color'          => $read( 'color', '' ),
-			'logo'           => $read( 'logo', 0 ),
-			'logo_height'    => $read( 'logo_height', '' ),
-			'align'          => $read( 'align', '' ),
-			'footer'         => $read( 'footer', '' ),
-
-			// On until somebody turns it off. A site that saved its
-			// settings before there was a switch has nothing here, and its
-			// emails keep the footer they have had.
-			'footer_enabled' => $read( 'footer_enabled', true ),
+			'template'    => $read( 'template', '' ),
+			'color'       => $read( 'color', '' ),
+			'logo'        => $read( 'logo', 0 ),
+			'logo_height' => $read( 'logo_height', '' ),
+			'footer'      => $read( 'footer', '' ),
 		];
 
 		if ( null !== $this->trying ) {
 			$look = array_merge( $look, array_intersect_key( $this->trying, $look ) );
 		}
 
-		$template = sanitize_key( (string) $look['template'] );
-		$color    = strtolower( trim( (string) $look['color'] ) );
-		$heights  = $this->heights();
-		$height   = is_scalar( $look['logo_height'] ) ? (string) $look['logo_height'] : '';
-		$logo     = is_numeric( $look['logo'] ) ? max( 0, (int) $look['logo'] ) : 0;
+		$color   = strtolower( trim( (string) $look['color'] ) );
+		$heights = $this->heights();
+		$height  = is_scalar( $look['logo_height'] ) ? (string) $look['logo_height'] : '';
+		$logo    = is_numeric( $look['logo'] ) ? max( 0, (int) $look['logo'] ) : 0;
 
 		return [
-			'template'       => isset( $this->templates()[ $template ] ) ? $template : 'default',
+			'template'    => $this->design( (string) $look['template'] ),
 
 			// Six hex digits or it is not a colour: it goes into a style
 			// attribute as it is.
-			'color'          => 1 === preg_match( '/^#[0-9a-f]{6}$/', $color ) ? $color : $this->colour(),
-			'logo'           => $logo,
-			'logo_height'    => isset( $heights[ $height ] ) ? $height : 'medium',
-			'align'          => in_array( $look['align'], [ 'left', 'center' ], true ) ? (string) $look['align'] : 'center',
-			'footer'         => trim( (string) $look['footer'] ),
-			'footer_enabled' => (bool) filter_var( $look['footer_enabled'], FILTER_VALIDATE_BOOLEAN ),
+			'color'       => 1 === preg_match( '/^#[0-9a-f]{6}$/', $color ) ? $color : $this->colour(),
+			'logo'        => $logo,
+			'logo_height' => isset( $heights[ $height ] ) ? $height : 'medium',
+			'footer'      => trim( (string) $look['footer'] ),
 		];
+	}
+
+	/**
+	 * A design that is offered, from a name that may not be one.
+	 *
+	 * A design the library no longer ships is drawn in the one nearest it
+	 * (Templates::RETIRED): a site that chose Plain has Compact, one that
+	 * chose Invoice has Banner. Anything else not offered is Banner.
+	 *
+	 * @param string $name A design's name, as saved or asked for.
+	 * @param string $none What to answer for a name that is no design:
+	 *                     `default`, or empty for "none of its own".
+	 *
+	 * @return string
+	 */
+	public function design( string $name, string $none = 'default' ): string {
+		$name    = sanitize_key( $name );
+		$offered = $this->templates();
+
+		if ( isset( $offered[ $name ] ) ) {
+			return $name;
+		}
+
+		$nearest = Templates::RETIRED[ $name ] ?? '';
+
+		if ( '' !== $nearest && isset( $offered[ $nearest ] ) ) {
+			return $nearest;
+		}
+
+		return isset( Templates::RETIRED[ $name ] ) ? 'default' : $none;
 	}
 
 	/**
@@ -189,7 +235,7 @@ final class Look {
 	 *
 	 * @param string $id The email, or empty for the look on its own.
 	 *
-	 * @return array{template: string, color: string, logo_url: string, logo_height: int, align: string, footer: string}
+	 * @return array{template: string, color: string, logo_url: string, logo_height: int, footer: string}
 	 *         `footer` is plain text, a line to a line.
 	 */
 	public function brand( string $id = '' ): array {
@@ -197,17 +243,17 @@ final class Look {
 		$email  = '' === $id ? null : $this->mailer->registry()->get( $id );
 
 		// One design for every email, chosen on the Look card. Only an
-		// email registered with a design of its own in code -- an invoice,
-		// say -- is drawn in another.
-		$own = sanitize_key( (string) ( $email['template'] ?? '' ) );
+		// email registered with a design of its own in code is drawn in
+		// another -- and one registered with a design that has since gone
+		// in the one nearest it.
+		$own = $this->design( (string) ( $email['template'] ?? '' ), '' );
 
 		$heights = $this->heights();
 		$brand   = [
-			'template'    => isset( $this->templates()[ $own ] ) ? $own : $chosen['template'],
+			'template'    => '' !== $own ? $own : $chosen['template'],
 			'color'       => $chosen['color'],
 			'logo_url'    => $chosen['logo'] > 0 ? (string) wp_get_attachment_image_url( $chosen['logo'], 'medium' ) : '',
 			'logo_height' => (int) ( $heights[ $chosen['logo_height'] ] ?? 48 ),
-			'align'       => $chosen['align'],
 			'footer'      => $this->footer( $chosen ),
 		];
 
@@ -216,8 +262,7 @@ final class Look {
 		 *
 		 * @param array<string, mixed> $brand `template`, `color` (six-digit
 		 *                                    hex), `logo_url`, `logo_height`
-		 *                                    (pixels), `align` (`left` or
-		 *                                    `center`) and `footer` (plain
+		 *                                    (pixels) and `footer` (plain
 		 *                                    text, a line to a line).
 		 * @param string               $id    The email, or empty for the
 		 *                                    look on its own.
@@ -265,7 +310,6 @@ final class Look {
 			'template' => (string) $brand['template'],
 			'context'  => [
 				'color_primary' => (string) $brand['color'],
-				'header_align'  => (string) $brand['align'],
 				'logo'          => Logo::render(
 					[
 						'url'    => (string) $brand['logo_url'],
@@ -311,12 +355,61 @@ final class Look {
 	/**
 	 * The colour emails go out in until the site picks one.
 	 *
-	 * @return string
+	 * The plugin's `colour` when it gives one; otherwise the site's own
+	 * accent -- the active theme's colour called `primary` or `accent` in
+	 * its theme.json palette, or its first that is neither near white nor
+	 * near black (those are its page and its words) -- and WordPress's admin
+	 * blue for a theme with no palette.
+	 *
+	 * @return string Six hex digits.
 	 */
 	public function colour(): string {
-		$colour = strtolower( (string) $this->mailer->config( 'colour', '#2271b1' ) );
+		$given = strtolower( trim( (string) $this->mailer->config( 'colour', '' ) ) );
 
-		return 1 === preg_match( '/^#[0-9a-f]{6}$/', $colour ) ? $colour : '#2271b1';
+		if ( 1 === preg_match( '/^#[0-9a-f]{6}$/', $given ) ) {
+			return $given;
+		}
+
+		return self::theme_colour() ?? self::ADMIN_BLUE;
+	}
+
+	/**
+	 * The active theme's accent, from its palette.
+	 *
+	 * @return string|null Six hex digits, or null when the theme has none
+	 *                     to give.
+	 */
+	public static function theme_colour(): ?string {
+		if ( ! function_exists( 'wp_get_global_settings' ) ) {
+			return null;
+		}
+
+		$palette = wp_get_global_settings( [ 'color', 'palette', 'theme' ] );
+		$colours = [];
+
+		foreach ( is_array( $palette ) ? $palette : [] as $entry ) {
+			$hex = Color::hex( (string) ( $entry['color'] ?? '' ), '' );
+
+			if ( '' !== $hex && is_array( $entry ) ) {
+				$colours[ sanitize_key( (string) ( $entry['slug'] ?? '' ) ) ] = $hex;
+			}
+		}
+
+		foreach ( [ 'primary', 'accent', 'accent-1' ] as $slug ) {
+			if ( isset( $colours[ $slug ] ) ) {
+				return $colours[ $slug ];
+			}
+		}
+
+		// A theme's first colours are often its page and its words: white
+		// and black are no colour to put an email in.
+		foreach ( $colours as $hex ) {
+			if ( (float) Color::ratio( $hex, '#ffffff' ) > 1.2 && (float) Color::ratio( $hex, '#000000' ) > 1.4 ) {
+				return $hex;
+			}
+		}
+
+		return null;
 	}
 
 	/**
@@ -331,18 +424,14 @@ final class Look {
 	/**
 	 * What goes at the bottom, from what the site chose.
 	 *
-	 * Nothing when the footer is switched off. Otherwise what was typed,
-	 * with its tags filled in, and, while the box is empty, the default.
+	 * What was typed, with its tags filled in. While the box is empty, the
+	 * plugin's default footer, which is no footer when it gives none.
 	 *
 	 * @param array<string, mixed> $chosen From self::chosen().
 	 *
 	 * @return string Plain text, a line to a line.
 	 */
 	private function footer( array $chosen ): string {
-		if ( empty( $chosen['footer_enabled'] ) ) {
-			return '';
-		}
-
 		if ( '' === (string) $chosen['footer'] ) {
 			return $this->default_footer();
 		}
@@ -397,17 +486,9 @@ final class Look {
 				'label'       => __( 'Compact', 'sugarcommerce' ),
 				'description' => __( 'A small framed note. Good for short emails.', 'sugarcommerce' ),
 			],
-			'plain'        => [
-				'label'       => __( 'Plain', 'sugarcommerce' ),
-				'description' => __( 'Like a letter somebody typed.', 'sugarcommerce' ),
-			],
 			'dark'         => [
 				'label'       => __( 'Dark', 'sugarcommerce' ),
 				'description' => __( 'Light words on a dark card.', 'sugarcommerce' ),
-			],
-			'invoice'      => [
-				'label'       => __( 'Invoice', 'sugarcommerce' ),
-				'description' => __( 'A plain page laid out like an invoice.', 'sugarcommerce' ),
 			],
 		];
 	}

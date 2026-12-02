@@ -20,10 +20,10 @@ use SugarCommerce\Plugin\Assets;
 /**
  * Where a site chooses what its emails look like, and sees it.
  *
- * A design picked from small pictures of each, a colour, a logo, where the
- * heading sits and what goes at the bottom -- and under them one of the
- * emails, drawn in whatever is on the card now. The preview follows the
- * controls without a save, because nobody can choose a colour from its name.
+ * A design picked from small pictures of each, a colour, a logo and its
+ * size, and what goes at the bottom -- and beside them one of the emails,
+ * drawn in whatever is on the card now. The preview follows the controls
+ * without a save, because nobody can choose a colour from its name.
  *
  * What the choices mean when an email is built is Look. This is only the
  * card: its fields, its script and the one action the script calls.
@@ -85,34 +85,38 @@ final class LookCard {
 	public function fields(): array {
 		$this->mailer->ready();
 
-		$config  = $this->config();
-		$store   = $this->mailer->store();
-		$look    = $this->mailer->look();
-		$footer  = $look->default_footer();
-		$label   = $this->mailer->label( ... );
-		$where   = [
+		$config = $this->config();
+		$store  = $this->mailer->store();
+		$look   = $this->mailer->look();
+		$footer = $look->default_footer();
+		$label  = $this->mailer->label( ... );
+		$where  = [
 			'tab'     => (string) $config['tab'],
 			'section' => (string) $config['section'],
 		];
-		$heights = [];
+		$sizes  = [];
 
-		foreach ( array_keys( $look->heights() ) as $size ) {
-			$heights[ $size ] = $label( 'logo_' . $size ) ?: ucfirst( (string) $size );
+		foreach ( $look->heights() as $size => $height ) {
+			$sizes[ $size ] = [
+				'label'  => $label( 'logo_' . $size ) ?: ucfirst( (string) $size ),
+				'height' => $height,
+			];
 		}
 
 		return [
-			$store->key( 'template' )       => [
-				'type'    => 'card_choice',
-				'label'   => $label( 'design' ),
+			$store->key( 'template' )     => [
+				'type'     => 'card_choice',
+				'label'    => $label( 'design' ),
 				...$where,
-				'default' => 'default',
+				'default'  => 'default',
 
-				// Seven designs: four and three, not two rows of three and
-				// one left over on a row of its own.
-				'columns' => 4,
-				'options' => $this->designs(),
+				// A picture and a name each, in one row: what each is like
+				// is a tooltip, for whoever is not sure from the picture.
+				'columns'  => max( 1, min( 5, count( $this->designs() ) ) ),
+				'tooltips' => true,
+				'options'  => $this->designs(),
 			],
-			$store->key( 'color' )          => [
+			$store->key( 'color' )        => [
 				'type'    => 'color',
 				'label'   => $label( 'colour' ),
 				...$where,
@@ -120,59 +124,39 @@ final class LookCard {
 				'default' => $look->colour(),
 				'tooltip' => $label( 'colour_tip' ),
 			],
-			$store->key( 'align' )          => [
-				'type'    => 'button_group',
-				'label'   => $label( 'align' ),
-				...$where,
-				'width'   => 'half',
-				'default' => 'center',
-				'options' => [
-					'left'   => $label( 'align_left' ),
-					'center' => $label( 'align_center' ),
-				],
-			],
-			$store->key( 'logo' )           => [
+
+			// The size is chosen over the logo itself, and stored beside
+			// it under its own key.
+			$store->key( 'logo' )         => [
 				'type'         => 'image',
 				'label'        => $label( 'logo' ),
 				...$where,
 				'width'        => 'half',
 				'choose_label' => $label( 'logo_choose' ),
 				'tooltip'      => $label( 'logo_tip' ),
-			],
-			$store->key( 'logo_height' )    => [
-				'type'    => 'button_group',
-				'label'   => $label( 'logo_height' ),
-				...$where,
-				'width'   => 'half',
-				'default' => 'medium',
-				'options' => $heights,
+				'sizes'        => $sizes,
+				'size_key'     => $store->key( 'logo_height' ),
+				'size_default' => 'medium',
+				'size_label'   => $label( 'logo_height' ),
 			],
 
-			// The footer is a switch and a box. On and empty -- which is
-			// how every site starts -- it is the default footer, shown in
-			// the box as what will be used.
-			$store->key( 'footer_enabled' ) => [
-				'type'    => 'toggle',
-				'label'   => $label( 'footer_enabled' ),
-				...$where,
-				'default' => 1,
-			],
-			$store->key( 'footer' )         => [
+			// Empty is the plugin's default footer -- shown in the box as
+			// what will be used -- and no footer where there is none.
+			$store->key( 'footer' )       => [
 				'type'        => 'textarea',
 				'label'       => $label( 'footer' ),
 				...$where,
 				'rows'        => 3,
-				'show_when'   => [ $store->key( 'footer_enabled' ) => 1 ],
 				'placeholder' => '' !== $footer ? $footer : $label( 'footer_placeholder' ),
 				'description' => $label( 'footer_description' ),
-				'tooltip'     => $label( 'footer_tip' ),
+				'tooltip'     => $label( '' !== $footer ? 'footer_tip_default' : 'footer_tip' ),
 			],
 
 			// Nothing is stored for this one: it is where the script draws
 			// an email in the look that is on the card. It is a field so
 			// that it sits in the card, and so that it can carry the action
 			// the script calls.
-			$store->key( 'look_preview' )   => [
+			$store->key( 'look_preview' ) => [
 				'type'            => 'html',
 				'label'           => $label( 'look_preview' ),
 				...$where,
@@ -276,7 +260,7 @@ final class LookCard {
 
 	/**
 	 * The designs, as the cards they are chosen from: a name, a line about
-	 * each and a small picture of it.
+	 * each (in its tooltip) and a small picture of it.
 	 *
 	 * @return array<string, array<string, string>> By name.
 	 */

@@ -115,7 +115,15 @@ final class Mailer {
 		// for one that is not among the library's templates. Null for the
 		// library's own.
 		'templates'       => null,
-		'colour'          => '#2271b1',
+
+		// Which of those designs are offered, by name and in order: a list
+		// such as `[ 'default', 'soft', 'dark' ]`. Null for all of them.
+		'designs'         => null,
+
+		// The colour emails go out in until the site picks one. Empty for
+		// the active theme's accent, and WordPress's admin blue without
+		// one. See Look::colour().
+		'colour'          => '',
 		'logo_heights'    => [
 			'small'  => 32,
 			'medium' => 48,

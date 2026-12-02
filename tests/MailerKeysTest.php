@@ -58,11 +58,18 @@ final class MailerKeysTest extends TestCase {
 				'contexts'        => [
 					'order'   => [
 						'group' => 'sugarcart',
-						'load'  => static fn( $id ) => (object) [ 'id' => $id, 'email' => 'buyer@example.test', 'number' => 'SC-' . $id ],
+						'load'  => static fn( $id ) => (object) [
+							'id' => $id,
+							'email' => 'buyer@example.test',
+							'number' => 'SC-' . $id,
+						],
 					],
 					'license' => [
 						'group' => 'sugarcart_license',
-						'load'  => static fn( $id ) => (object) [ 'id' => $id, 'customer_id' => 3 ],
+						'load'  => static fn( $id ) => (object) [
+							'id' => $id,
+							'customer_id' => 3,
+						],
 					],
 					'summary' => [
 						'group' => 'sugarcart_summary',
@@ -70,9 +77,20 @@ final class MailerKeysTest extends TestCase {
 					],
 				],
 				'emails'          => static function ( Mailer $mailer ): void {
-					$mailer->register_email( 'receipt', [ 'subject' => 'Your order {order_number}', 'body' => 'Thanks.' ] );
-					$mailer->register_email( 'admin_sale', [ 'subject' => 'New order', 'body' => 'A sale.', 'recipient' => 'admin' ] );
-					$mailer->register_email( 'license_expiring', [ 'subject' => 'Expiring', 'body' => 'Soon.', 'context' => 'license' ] );
+					$mailer->register_email( 'receipt', [
+						'subject' => 'Your order {order_number}',
+						'body' => 'Thanks.',
+					] );
+					$mailer->register_email( 'admin_sale', [
+						'subject' => 'New order',
+						'body' => 'A sale.',
+						'recipient' => 'admin',
+					] );
+					$mailer->register_email( 'license_expiring', [
+						'subject' => 'Expiring',
+						'body' => 'Soon.',
+						'context' => 'license',
+					] );
 					$mailer->register_email(
 						'sales_summary',
 						[
@@ -110,19 +128,17 @@ final class MailerKeysTest extends TestCase {
 		$this->assertSame(
 			[
 				'parts'  => [
-					'template'       => 'email_template',
-					'color'          => 'email_brand_color',
-					'logo'           => 'email_logo',
-					'logo_height'    => 'email_logo_height',
-					'align'          => 'email_header_align',
-					'footer'         => 'email_footer',
-					'footer_enabled' => 'email_footer_enabled',
-					'from_name'      => 'email_from_name',
-					'from_address'   => 'email_from_address',
-					'look_preview'   => 'email_look_preview',
-					'reply_to'       => 'business_email',
-					'admin_email'    => 'business_email',
-					'business_name'  => 'business_name',
+					'template'      => 'email_template',
+					'color'         => 'email_brand_color',
+					'logo'          => 'email_logo',
+					'logo_height'   => 'email_logo_height',
+					'footer'        => 'email_footer',
+					'from_name'     => 'email_from_name',
+					'from_address'  => 'email_from_address',
+					'look_preview'  => 'email_look_preview',
+					'reply_to'      => 'business_email',
+					'admin_email'   => 'business_email',
+					'business_name' => 'business_name',
 				],
 				'emails' => [
 					'receipt'          => 'email_receipt',
@@ -152,7 +168,10 @@ final class MailerKeysTest extends TestCase {
 
 		$this->assertFalse( $mailer->sender()->enabled( 'receipt' ) );
 		$this->assertTrue( $mailer->sender()->enabled( 'admin_sale' ) );
-		$this->assertSame( [ 'subject' => 'Saved subject', 'body' => "<p>Saved body</p>\n" ], $mailer->sender()->wording( 'receipt' ) );
+		$this->assertSame( [
+			'subject' => 'Saved subject',
+			'body' => "<p>Saved body</p>\n",
+		], $mailer->sender()->wording( 'receipt' ) );
 		$this->assertSame( 'Saved heading', $mailer->sender()->stored( 'receipt' )['context']['title'] );
 		$this->assertSame( [ 'one@example.test', 'two@example.test' ], $mailer->sender()->recipient( 'admin_sale', (object) [] ) );
 	}
@@ -173,19 +192,22 @@ final class MailerKeysTest extends TestCase {
 
 		$mailer = $this->mailer();
 
+		// What was saved for the alignment and the footer's switch before
+		// each design placed its own heading and an empty box meant no
+		// footer is not read.
 		$this->assertSame(
 			[
-				'template'       => 'soft',
-				'color'          => '#aa3300',
-				'logo'           => 7,
-				'logo_height'    => 'large',
-				'align'          => 'left',
-				'footer'         => 'Line one',
-				'footer_enabled' => true,
+				'template'    => 'soft',
+				'color'       => '#aa3300',
+				'logo'        => 7,
+				'logo_height' => 'large',
+				'footer'      => 'Line one',
 			],
 			$mailer->look()->chosen()
 		);
 
+		$this->assertArrayNotHasKey( 'header_align', $mailer->look()->settings()['context'] );
+		$this->assertArrayNotHasKey( 'align', $mailer->look()->brand() );
 		$this->assertStringContainsString( 'alt="Sugar Shop"', $mailer->look()->settings()['context']['logo'] );
 		$this->assertStringContainsString( 'max-height: 72px', $mailer->look()->settings()['context']['logo'] );
 	}
@@ -223,21 +245,35 @@ final class MailerKeysTest extends TestCase {
 			array_keys( $mailer->fields() )
 		);
 
+		$fields = $mailer->look_card()->fields();
+
 		$this->assertSame(
 			[
 				'email_template',
 				'email_brand_color',
-				'email_header_align',
 				'email_logo',
-				'email_logo_height',
-				'email_footer_enabled',
 				'email_footer',
 				'email_look_preview',
 			],
-			array_keys( $mailer->look_card()->fields() )
+			array_keys( $fields )
 		);
 
-		$this->assertSame( [ 'email_footer_enabled' => 1 ], $mailer->look_card()->fields()['email_footer']['show_when'] );
+		// The logo's size is chosen on the logo, and saved under the shop's
+		// key for it.
+		$this->assertSame( 'email_logo_height', $fields['email_logo']['size_key'] );
+		$this->assertSame( 'medium', $fields['email_logo']['size_default'] );
+		$this->assertSame(
+			[
+				'small'  => 32,
+				'medium' => 48,
+				'large'  => 72,
+			],
+			array_map( static fn( array $size ): int => $size['height'], $fields['email_logo']['sizes'] )
+		);
+		$this->assertSame( 'Small', $fields['email_logo']['sizes']['small']['label'] );
+
+		// No switch for the footer: the box alone.
+		$this->assertArrayNotHasKey( 'show_when', $fields['email_footer'] );
 		$this->assertSame( [ 'look' ], array_keys( $mailer->look_card()->sections() ) );
 	}
 
@@ -283,7 +319,10 @@ final class MailerKeysTest extends TestCase {
 					return true;
 				},
 				'contexts' => [ 'order' => [ 'load' => static fn( $id ) => (object) [ 'id' => $id ] ] ],
-				'emails'   => static fn( Mailer $mailer ) => $mailer->register_email( 'receipt', [ 'subject' => 'Hi', 'body' => 'Body' ] ),
+				'emails'   => static fn( Mailer $mailer ) => $mailer->register_email( 'receipt', [
+					'subject' => 'Hi',
+					'body' => 'Body',
+				] ),
 			]
 		);
 

@@ -89,7 +89,10 @@ final class EmailTest extends TestCase {
 	 * @return object
 	 */
 	private function order(): object {
-		return (object) [ 'name' => 'Jane Doe', 'total' => 99.5 ];
+		return (object) [
+			'name' => 'Jane Doe',
+			'total' => 99.5,
+		];
 	}
 
 	/* ---------------------------------------------------------------------
@@ -121,7 +124,10 @@ final class EmailTest extends TestCase {
 
 		$this->assertSame( 'Order total', $tag->get( 'label' ) );
 
-		Emails::add( 'shop', '_gift_card', [ 'subject' => 'S', 'content' => 'B' ] );
+		Emails::add( 'shop', '_gift_card', [
+			'subject' => 'S',
+			'content' => 'B',
+		] );
 
 		$this->assertSame( 'Gift card', Emails::get( 'shop', '_gift_card' )['label'] );
 		$this->assertSame( 'My letterhead', Templates::get_template_meta( 'my-_letterhead' )['name'] );
@@ -263,7 +269,10 @@ final class EmailTest extends TestCase {
 			->subject( 'Your order, {customer_name}' )
 			->content( 'Thanks {customer_name}.' )
 			->tags( 'shop' )
-			->about( (object) [ 'name' => "Smith & Sons\r\nLtd", 'total' => 1 ] )
+			->about( (object) [
+				'name' => "Smith & Sons\r\nLtd",
+				'total' => 1,
+			] )
 			->send();
 
 		$mail = $GLOBALS['re_mail'][0];
@@ -342,7 +351,10 @@ final class EmailTest extends TestCase {
 	public function test_a_component_tag_draws_the_component(): void {
 		Tags::add( 'shop', 'view_order', [
 			'type'     => 'button',
-			'callback' => static fn(): array => [ 'text' => 'View your order', 'url' => 'https://example.test/o/1' ],
+			'callback' => static fn(): array => [
+				'text' => 'View your order',
+				'url' => 'https://example.test/o/1',
+			],
 		] );
 
 		$html = ( new Processor( [ 'shop' ] ) )->process( '{view_order}', null );
@@ -608,7 +620,10 @@ final class EmailTest extends TestCase {
 			->content( 'Thanks.' )
 			->message();
 
-		$this->assertSame( [ 'order_id' => '1234', 'note' => 'two lines' ], $message->metadata );
+		$this->assertSame( [
+			'order_id' => '1234',
+			'note' => 'two lines',
+		], $message->metadata );
 		$this->assertSame( 'receipt', $message->tag );
 		$this->assertSame( [], Email::make()->to( 'jane@example.test' )->message()->metadata );
 	}
@@ -678,7 +693,10 @@ final class EmailTest extends TestCase {
 		$this->tags();
 		$this->with_template( '<div>{title}|{content}|{something_nobody_fills}</div>' );
 
-		$order = (object) [ 'name' => 'Jane {VIP} Doe', 'total' => 10 ];
+		$order = (object) [
+			'name' => 'Jane {VIP} Doe',
+			'total' => 10,
+		];
 		$email = Email::make()
 			->to( 'jane@example.test' )
 			->subject( 'For {customer_name}' )
@@ -709,7 +727,10 @@ final class EmailTest extends TestCase {
 		try {
 			$look   = new \ReflectionMethod( \SugarCommerce\Emails\Mailer\Look::class, 'footer' );
 			$mail   = \SugarCommerce\Emails\Mailer::register( 'braces', [ 'contexts' => [ 'order' => [] ] ] );
-			$footer = $look->invoke( $mail->look(), [ 'footer_enabled' => true, 'footer' => '© {year} {site_name} {nobody}' ] );
+			$footer = $look->invoke( $mail->look(), [
+				'footer_enabled' => true,
+				'footer' => '© {year} {site_name} {nobody}',
+			] );
 		} finally {
 			unset( $GLOBALS['re_site_name'] );
 		}
@@ -740,7 +761,10 @@ final class EmailTest extends TestCase {
 		$this->assertSame( '<div>#5b21b6|#ffffff|#5b21b6|center', $look( [ 'color_primary' => '#5B21B6' ] ) );
 
 		// A pale one takes dark words, and its links are dark too.
-		$this->assertSame( '<div>#ffe066|#111111|#1d2327|left', $look( [ 'color_primary' => '#FFE066', 'header_align' => 'left' ] ) );
+		$this->assertSame( '<div>#ffe066|#111111|#1d2327|left', $look( [
+			'color_primary' => '#FFE066',
+			'header_align' => 'left',
+		] ) );
 
 		// Light or not is WCAG's call: a mid red reads better in dark words
 		// (5.6:1) than in white (3.8:1), which brightness alone got wrong.
@@ -802,13 +826,13 @@ final class EmailTest extends TestCase {
 			$this->assertStringNotContainsString( 'color: white; font-size: 32px', $html, $template );
 		}
 
-		foreach ( [ 'default', 'soft', 'notification', 'plain', 'invoice' ] as $template ) {
+		foreach ( [ 'default', 'soft', 'notification' ] as $template ) {
 			$html = Email::make()->subject( 'Hi' )->content( '' )->template( $template )->context( [ 'color_primary' => '#ffe066' ] )->html();
 
 			$this->assertStringContainsString( 'color: #1d2327;', $html, $template );
 		}
 
-		foreach ( [ 'default', 'dark', 'invoice', 'mono', 'notification', 'plain', 'soft' ] as $template ) {
+		foreach ( [ 'default', 'dark', 'mono', 'notification', 'soft' ] as $template ) {
 			$html = Email::make()->subject( 'Hi' )->content( '' )->template( $template )->html();
 
 			$this->assertDoesNotMatchRegularExpression( '/\{[a-z_]+\}/', (string) preg_replace( '#<style.*?</style>#s', '', $html ), $template );
@@ -816,33 +840,46 @@ final class EmailTest extends TestCase {
 	}
 
 	/**
-	 * The invoice is laid out with tables and wears the brand colour.
-	 *
-	 * It was a flex row, which Outlook and several webmail programs draw
-	 * as a stack: the title under the logo and the rule through both. It
-	 * also drew the brand colour nowhere, and put the footer in the page
-	 * with no size or colour of its own.
+	 * Where the heading and the logo sit is each design's own: none of the
+	 * shipped ones asks for an alignment, so nothing a site saved for one
+	 * can move them.
 	 */
-	public function test_the_invoice_is_tables_in_the_brand_colour(): void {
-		$html = Email::make()
-			->subject( 'Invoice 1042' )
-			->content( '<p>Thanks.</p>' )
-			->template( 'invoice' )
-			->context(
-				[
-					'color_primary' => '#5b21b6',
-					'footer'        => 'Example Shop<br />1 High Street',
-				]
-			)
-			->html();
+	public function test_each_design_places_its_own_heading(): void {
+		$dir = dirname( __DIR__ ) . '/templates/';
 
-		$body = (string) preg_replace( '#<style.*?</style>#s', '', $html );
+		$this->assertSame( [ 'dark.html', 'default.html', 'mono.html', 'notification.html', 'soft.html' ], array_values( array_diff( (array) scandir( $dir ), [ '.', '..' ] ) ) );
 
-		$this->assertStringNotContainsString( 'display: flex', $html );
-		$this->assertStringContainsString( 'border-top: 4px solid #5b21b6;', $body );
-		$this->assertMatchesRegularExpression( '#<td class="invoice-title"[^>]*text-align: right[^>]*>\s*Invoice 1042\s*</td>#', $body );
-		$this->assertMatchesRegularExpression( '#<td class="content"[^>]*>\s*<p>Thanks\.</p>\s*</td>#', $body );
-		$this->assertMatchesRegularExpression( '#<td style="[^"]*font-size: 12px[^"]*">\s*Example Shop<br />1 High Street\s*</td>#', $body );
+		foreach ( (array) glob( $dir . '*.html' ) as $file ) {
+			$this->assertStringNotContainsString( '{header_align}', (string) file_get_contents( (string) $file ), basename( (string) $file ) );
+		}
+
+		foreach ( [ 'default', 'dark', 'mono', 'soft' ] as $template ) {
+			$html = Email::make()->subject( 'Hi' )->content( '' )->template( $template )->context( [ 'header_align' => 'left' ] )->html();
+
+			$this->assertStringContainsString( 'padding: 48px 40px; text-align: center;', $html, $template );
+		}
+
+		// Compact draws a logo now: a site that chose Plain, which had one,
+		// is drawn in it.
+		$this->assertStringContainsString(
+			'<img src="https://example.org/logo.png"',
+			Email::make()->subject( 'Hi' )->content( '' )->template( 'notification' )->context( [ 'logo' => '<img src="https://example.org/logo.png" alt="">' ] )->html()
+		);
+	}
+
+	/**
+	 * A design the library no longer ships is drawn in the one nearest it:
+	 * Plain in Compact, Invoice in Banner -- a theme's copy of that one
+	 * included.
+	 */
+	public function test_a_retired_design_is_drawn_in_the_nearest_one(): void {
+		$this->assertSame( [
+			'plain' => 'notification',
+			'invoice' => 'default',
+		], Templates::RETIRED );
+		$this->assertSame( Templates::get( 'notification' ), Templates::get( 'plain' ) );
+		$this->assertSame( Templates::get( 'default' ), Templates::get( 'invoice' ) );
+		$this->assertStringContainsString( 'max-width: 480px', Templates::get( 'plain' ) );
 	}
 
 	/**
@@ -1046,7 +1083,10 @@ final class EmailTest extends TestCase {
 			],
 		] );
 
-		Emails::send( 'shop', 'order_confirmation', [ 'to' => 'customer@example.test', 'data' => $this->order() ] );
+		Emails::send( 'shop', 'order_confirmation', [
+			'to' => 'customer@example.test',
+			'data' => $this->order(),
+		] );
 
 		$this->assertSame( 'Your order is on its way', $GLOBALS['re_mail'][0]['subject'] );
 		$this->assertStringContainsString( 'We are packing it now, Jane Doe.', $GLOBALS['re_mail'][0]['message'] );
@@ -1230,7 +1270,7 @@ final class EmailTest extends TestCase {
 		add_filter( Runtime::hook( 'template' ), static fn( string $html, string $name ): string => '<div>' . $name . ' {content}</div>' );
 		add_filter( Runtime::hook( 'template_options' ), static fn( array $options ): array => $options + [ 'extra' => 'Extra' ] );
 
-		$this->assertSame( '<div>plain {content}</div>', Templates::get( 'plain' ) );
+		$this->assertSame( '<div>soft {content}</div>', Templates::get( 'soft' ) );
 		$this->assertSame( 'Extra', Templates::get_options()['extra'] );
 	}
 }

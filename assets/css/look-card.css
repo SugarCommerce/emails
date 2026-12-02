@@ -1,7 +1,8 @@
 /**
  * The Look card of sugarcommerce/emails.
  *
- * The pictures of each design, and the email drawn under the card.
+ * The pictures of each design, and the email drawn beside the controls --
+ * under them on a narrow screen.
  */
 
 /* -------------------------------------------------------------------------
@@ -165,27 +166,6 @@ details[open] > summary .sugarcommerce-emails-card-caption {
 	background: #1d2327;
 }
 
-/* Plain: a letter. No card, a rule under the heading. */
-.sugarcommerce-emails-look--plain {
-	background: #fff;
-}
-
-.sugarcommerce-emails-look--plain .sugarcommerce-emails-look__page {
-	box-shadow: none;
-}
-
-.sugarcommerce-emails-look--plain .sugarcommerce-emails-look__top {
-	justify-content: flex-start;
-	height: 16px;
-	margin-inline: 10px;
-	background: none;
-	border-bottom: 1px solid #c3c4c7;
-}
-
-.sugarcommerce-emails-look--plain .sugarcommerce-emails-look__title {
-	background: #1d2327;
-}
-
 /* Dark. */
 .sugarcommerce-emails-look--dark {
 	background: #0f0f0f;
@@ -202,50 +182,6 @@ details[open] > summary .sugarcommerce-emails-card-caption {
 
 .sugarcommerce-emails-look--dark .sugarcommerce-emails-look__line--link {
 	background: #9ec5fe;
-}
-
-/* Invoice: a bare page, the heading at the right over a rule, and the
-   wording as the columns of a table. */
-.sugarcommerce-emails-look--invoice {
-	background: #fff;
-}
-
-.sugarcommerce-emails-look--invoice .sugarcommerce-emails-look__page {
-	box-shadow: 0 0 0 1px #dcdcde;
-	border-radius: 0;
-}
-
-.sugarcommerce-emails-look--invoice .sugarcommerce-emails-look__top {
-	justify-content: flex-end;
-	height: 16px;
-	margin-inline: 10px;
-	background: none;
-	border-bottom: 1px solid #1d2327;
-}
-
-.sugarcommerce-emails-look--invoice .sugarcommerce-emails-look__title {
-	width: 30%;
-	background: #8c8f94;
-}
-
-.sugarcommerce-emails-look--invoice .sugarcommerce-emails-look__line {
-	width: 100%;
-	background:
-		linear-gradient(
-			90deg,
-			#c3c4c7 0 52%,
-			transparent 52% 62%,
-			#c3c4c7 62% 72%,
-			transparent 72% 82%,
-			#c3c4c7 82% 100%
-		);
-	border-radius: 0;
-}
-
-.sugarcommerce-emails-look--invoice .sugarcommerce-emails-look__line--link {
-	width: 38%;
-	margin-left: auto;
-	background: #1d2327;
 }
 
 /* -------------------------------------------------------------------------
@@ -273,6 +209,89 @@ details[open] > summary .sugarcommerce-emails-card-caption {
 	border-radius: 4px;
 	color: #646970;
 	text-align: center;
+}
+
+/* On a phone the designs are three across, not one: five pictures one under
+   another was a long scroll inside the card before anything else on it. */
+@media screen and (max-width: 781px) {
+	.field-kit__cards:has(.sugarcommerce-emails-look) {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: .5rem;
+	}
+
+	.field-kit__cards:has(.sugarcommerce-emails-look) .field-kit__card {
+		padding: .5rem;
+	}
+
+	.field-kit__cards:has(.sugarcommerce-emails-look) .sugarcommerce-emails-look {
+		padding: 6px 8px;
+	}
+
+	/* A design's words over the first column start at its left edge, over
+	   the last end at its right, so neither runs off the screen. */
+	.field-kit__cards:has(.sugarcommerce-emails-look) .field-kit__card:nth-child(3n + 1) .field-kit__card-description {
+		left: 0;
+		transform: none;
+	}
+
+	.field-kit__cards:has(.sugarcommerce-emails-look) .field-kit__card:nth-child(3n) .field-kit__card-description {
+		right: 0;
+		left: auto;
+		transform: none;
+	}
+
+	.field-kit__cards:has(.sugarcommerce-emails-look) .field-kit__card:nth-child(3n + 1) .field-kit__card-description::after {
+		left: 24px;
+	}
+
+	.field-kit__cards:has(.sugarcommerce-emails-look) .field-kit__card:nth-child(3n) .field-kit__card-description::after {
+		right: 18px;
+		left: auto;
+	}
+}
+
+/* -------------------------------------------------------------------------
+ * The email beside the controls
+ *
+ * On a wide screen the card is the controls on the left and the email on
+ * the right, held in view while the controls are scrolled; on a narrow one
+ * the email is under them, as it is drawn.
+ *
+ * The card's grid is the field kit's: two columns, every field a row. Here
+ * it gets a third for the email, which spans every row. The rows are given
+ * -- a dozen sized to what is in them and a last one that takes up the
+ * rest -- so the email's height lands in that last row and does not pull
+ * the controls apart; and their gap is a margin under each control, since
+ * a gap between a dozen mostly empty rows would add up.
+ * ---------------------------------------------------------------------- */
+
+@media screen and (min-width: 1200px) {
+	.field-kit__settings-card-fields:has(.sugarcommerce-emails-look-preview) {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr);
+		grid-template-rows: repeat(12, auto) 1fr;
+		column-gap: 32px;
+		row-gap: 0;
+	}
+
+	.field-kit__settings-card-fields:has(.sugarcommerce-emails-look-preview) > * {
+		grid-column: 1 / 3;
+		margin-bottom: 18px;
+	}
+
+	.field-kit__settings-card-fields:has(.sugarcommerce-emails-look-preview) > .field-kit__field--half {
+		grid-column: span 1;
+	}
+
+	.field-kit__settings-card-fields > .field-kit__field:has(.sugarcommerce-emails-look-preview) {
+		position: sticky;
+
+		/* Under the admin bar, with room to breathe. */
+		top: 48px;
+		grid-column: 3;
+		grid-row: 1 / -1;
+		align-self: start;
+		margin-bottom: 0;
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {

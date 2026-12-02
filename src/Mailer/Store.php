@@ -35,18 +35,18 @@ final class Store {
 	 * @var array<string, string>
 	 */
 	public const array PREFIXED = [
-		'template'       => 'template',
-		'color'          => 'brand_color',
-		'logo'           => 'logo',
-		'logo_height'    => 'logo_height',
-		'align'          => 'header_align',
-		'footer'         => 'footer',
-		'footer_enabled' => 'footer_enabled',
-		'from_name'      => 'from_name',
-		'from_address'   => 'from_address',
+		'template'     => 'template',
+		'color'        => 'brand_color',
+		'logo'         => 'logo',
+
+		// Stored by the logo's own control, beside it: its size.
+		'logo_height'  => 'logo_height',
+		'footer'       => 'footer',
+		'from_name'    => 'from_name',
+		'from_address' => 'from_address',
 
 		// Not stored: the place on the Look card its preview is drawn.
-		'look_preview'   => 'look_preview',
+		'look_preview' => 'look_preview',
 	];
 
 	/**

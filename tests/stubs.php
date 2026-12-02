@@ -21,7 +21,11 @@ if ( ! defined( 'WP_CONTENT_DIR' ) ) {
  * @return void
  */
 function re_reset_globals(): void {
-	$GLOBALS['re_options'] = [ 'admin_email' => 'admin@example.test', 'date_format' => 'F j, Y', 'time_format' => 'g:i a' ];
+	$GLOBALS['re_options'] = [
+		'admin_email' => 'admin@example.test',
+		'date_format' => 'F j, Y',
+		'time_format' => 'g:i a',
+	];
 	$GLOBALS['re_mail']    = [];
 	$GLOBALS['re_sent']    = true;
 	$GLOBALS['re_filters'] = [];
@@ -36,6 +40,7 @@ function re_reset_globals(): void {
 	$GLOBALS['re_rtl']     = false;
 	$GLOBALS['re_language'] = 'en-GB';
 	$GLOBALS['re_mail_error'] = '';
+	$GLOBALS['re_palette']    = null;
 
 	foreach ( [ 'SugarCommerce\\Emails\\Tags', 'SugarCommerce\\Emails\\Emails', 'SugarCommerce\\Emails\\Mailer' ] as $registry ) {
 		if ( class_exists( $registry ) ) {
@@ -126,7 +131,11 @@ if ( ! function_exists( 'get_option' ) ) {
 
 if ( ! function_exists( 'get_bloginfo' ) ) {
 	function get_bloginfo( $show = '' ) {
-		return [ 'name' => $GLOBALS['re_site_name'] ?? 'Example Shop', 'charset' => 'UTF-8', 'language' => $GLOBALS['re_language'] ][ $show ] ?? '';
+		return [
+			'name' => $GLOBALS['re_site_name'] ?? 'Example Shop',
+			'charset' => 'UTF-8',
+			'language' => $GLOBALS['re_language'],
+		][ $show ] ?? '';
 	}
 }
 
@@ -458,6 +467,14 @@ if ( ! function_exists( 'remove_action' ) ) {
 	}
 }
 
+if ( ! function_exists( 'wp_get_global_settings' ) ) {
+	// The theme's palette only: what Look::theme_colour() asks for. Null,
+	// as a theme without theme.json gives.
+	function wp_get_global_settings( $path = array(), $context = array() ) {
+		return array( 'color', 'palette', 'theme' ) === $path ? $GLOBALS['re_palette'] : null;
+	}
+}
+
 if ( ! function_exists( 'is_rtl' ) ) {
 	function is_rtl() {
 		return (bool) $GLOBALS['re_rtl'];
@@ -476,7 +493,10 @@ if ( ! function_exists( 'wp_remote_post' ) ) {
 	 * re_respond: a WP_Error, or [ status, body ].
 	 */
 	function wp_remote_post( $url, $args = [] ) {
-		$GLOBALS['re_http'][] = [ 'url' => $url, 'args' => $args ];
+		$GLOBALS['re_http'][] = [
+			'url' => $url,
+			'args' => $args,
+		];
 
 		$answer = $GLOBALS['re_respond'] ?? [ 200, '{}' ];
 
@@ -507,7 +527,13 @@ if ( ! function_exists( 'wp_check_filetype' ) ) {
 	function wp_check_filetype( $filename, $mimes = null ) {
 		$ext = strtolower( pathinfo( (string) $filename, PATHINFO_EXTENSION ) );
 
-		return [ 'ext' => $ext, 'type' => [ 'pdf' => 'application/pdf', 'txt' => 'text/plain' ][ $ext ] ?? false ];
+		return [
+			'ext' => $ext,
+			'type' => [
+				'pdf' => 'application/pdf',
+				'txt' => 'text/plain',
+			][ $ext ] ?? false,
+		];
 	}
 }
 

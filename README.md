@@ -115,7 +115,11 @@ provider's category, not `tags()`, which names the groups of merge tags.
 
 ## Templates and theme overrides
 
-Seven designs ship: `default`, `soft`, `mono`, `notification`, `plain`, `dark`, `invoice`. A theme overrides one with a
+Five designs ship: `default` (Banner), `soft`, `mono` (Black and white), `notification` (Compact) and `dark`. Each
+places its own heading and logo -- centred under a band, or at the left of a note -- so there is no setting for it;
+`{header_align}` still works in a theme's copy, and is `center` unless an email built by hand says otherwise. `plain`
+and `invoice` are no longer shipped: asked for by name, saved or registered, `plain` is drawn in `notification` and
+`invoice` in `default` (`Templates::RETIRED`). A theme overrides a design with a
 file of the same name in its own folder -- `sugarcommerce-emails/` unless the plugin names another, child theme first:
 
 ```php
@@ -183,13 +187,21 @@ registered email is built and sent, a test included.
 **Contexts.** An email names what it is about, which decides the tags its editor offers and the record they are given.
 Add one with `{prefix}_email_contexts`.
 
-**The look.** Design, colour, logo and size, heading alignment and footer, saved once and drawn into every send,
-preview and test. `$mailer->look()->settings()` gives an email built by hand the same look. Another plugin adds a design
-through `{prefix}_email_templates` and changes one email's look through `{prefix}_email_brand`.
+**The look.** Design, colour, logo and its size, and footer, saved once and drawn into every send, preview and test.
+`$mailer->look()->settings()` gives an email built by hand the same look. `designs` names which designs a plugin offers,
+in its order (`[ 'default', 'soft', 'dark' ]`; all five when left out); another plugin adds one through
+`{prefix}_email_templates` and changes one email's look through `{prefix}_email_brand`. A saved design that is not
+offered is Banner, or the nearest one for a design that has gone. The colour, until a site picks one, is `colour`
+when the plugin gives it, or else the active theme's accent -- its theme.json palette colour called `primary` or
+`accent` (`accent-1`), or its first that is neither near white nor near black -- and WordPress's admin blue without
+one. The footer is what is typed in its box; left empty it is `default_footer` (shown in the box as its placeholder),
+and no footer when the plugin gives none. A heading alignment or a footer switch saved before is not read.
 
 **The settings screen.** `$mailer->fields()` is one `email_editor` field per email for wp-register-setting-fields and
-wp-field-kit; `$mailer->look_card()->sections()` and `->fields()` are the Look card, whose preview redraws as the
-controls change. Call `$mailer->panels()->fill_blanks()` before the screen draws. Every word can be replaced through
+wp-field-kit; `$mailer->look_card()->sections()` and `->fields()` are the Look card: a picture and a name for each design (what it
+is like in a tooltip), the colour, the logo with Small / Medium / Large over it (the field kit's image `sizes`, stored
+under `logo_height`), the footer, and the email itself -- beside the controls on a wide screen and held in view while
+they scroll, under them on a narrow one -- redrawn as the controls change. Call `$mailer->panels()->fill_blanks()` before the screen draws. Every word can be replaced through
 `labels`; `labels`, `templates` and `last_tag_group` can be closures, read late enough to translate.
 
 **Keeping a plugin's stored keys.** Name the option (or give `settings`, `option` and `update` callables), the

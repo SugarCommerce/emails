@@ -37,7 +37,7 @@ final class Actions {
 	 *
 	 * @var string[]
 	 */
-	public const array LOOK = [ 'template', 'color', 'logo', 'logo_height', 'align', 'footer', 'footer_enabled' ];
+	public const array LOOK = [ 'template', 'color', 'logo', 'logo_height', 'footer' ];
 
 	/**
 	 * Construct.
