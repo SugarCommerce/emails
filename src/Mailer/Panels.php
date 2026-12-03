@@ -198,7 +198,8 @@ final class Panels {
 	 * that does not goes to whoever the code says, and has no pill.
 	 *
 	 * @param mixed  $recipient `admin`, `customer`, or a callable.
-	 * @param string $to        Who a callable recipient is, in words.
+	 * @param string $to        Who a callable recipient is, in words; or
+	 *                          `customer` for one that picks the customer.
 	 *
 	 * @return array<string, string>|null `kind` (`site` or `customer`),
 	 *                                    `label`; and for the site, the
@@ -216,7 +217,9 @@ final class Panels {
 			];
 		}
 
-		if ( 'customer' === $recipient ) {
+		// The customer, whoever the code picks for each one sent -- the
+		// buyer of a cart, say -- is a customer as surely as `customer`.
+		if ( 'customer' === $recipient || 'customer' === trim( $to ) ) {
 			return [
 				'kind'  => 'customer',
 				'label' => $this->mailer->label( 'to_customer' ),

@@ -1043,6 +1043,16 @@ final class MailerTest extends TestCase {
 			],
 			$mailer->panels()->to( static fn(): string => 'a@example.test', 'To whoever started it' )
 		);
+
+		// One that picks the customer -- a cart's buyer -- says so as the
+		// customer's own emails do.
+		$this->assertSame(
+			[
+				'kind'  => 'customer',
+				'label' => $mailer->label( 'to_customer' ),
+			],
+			$mailer->panels()->to( static fn(): string => 'a@example.test', 'customer' )
+		);
 	}
 
 	// An email's own settings ----------------------------------------------
