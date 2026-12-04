@@ -212,6 +212,9 @@ final class EmailTest extends TestCase {
 		$processor = new Processor( [ 'shop' ] );
 
 		$this->assertSame( 'Your items: ', $processor->process( 'Your items: {items}', null ) );
+
+		// On a line of its own, its paragraph goes too: no gap is left.
+		$this->assertSame( "<p>Hi.</p>\n\n<p>Bye.</p>", $processor->process( "<p>Hi.</p>\n<p>{items}</p>\n<p>Bye.</p>", null ) );
 		$this->assertTrue( $processor->is_complete() );
 	}
 

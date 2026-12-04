@@ -202,7 +202,10 @@ final class Processor {
 	 */
 	private static function unwrapped( array $replacements ): array {
 		foreach ( $replacements as $placeholder => $value ) {
-			if ( 1 === preg_match( '/^\s*<(?:table|div|ul|ol|dl|h[1-6]|hr|blockquote|pre|p)\b/i', (string) $value ) ) {
+			// A block, out of its paragraph; and a tag with nothing to say
+			// on a line of its own takes its empty paragraph with it, so a
+			// receipt with no downloads has no gap where the button was.
+			if ( '' === trim( (string) $value ) || 1 === preg_match( '/^\s*<(?:table|div|ul|ol|dl|h[1-6]|hr|blockquote|pre|p)\b/i', (string) $value ) ) {
 				$replacements[ '<p>' . $placeholder . '</p>' ] = (string) $value;
 			}
 		}
