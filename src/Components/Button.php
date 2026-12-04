@@ -52,7 +52,7 @@ class Button extends Component {
 		$text       = $args['text'] ?? '';
 		$url        = $args['url'] ?? '#';
 		$align      = $args['align'] ?? 'left';
-		$background = $args['background'] ?? '#667eea';
+		$background = $args['background'] ?? '#2271b1';
 		$color      = $args['color'] ?? '#ffffff';
 		$style      = $args['style'] ?? 'primary';
 
