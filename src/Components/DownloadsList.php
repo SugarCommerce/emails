@@ -249,7 +249,7 @@ class DownloadsList extends Component {
 		}
 
 		return sprintf(
-			'<tr><td class="download-file" style="padding: 6px 0;"><table role="presentation" width="100%%" cellpadding="0" cellspacing="0" border="0"><tr><td class="download-file-name sce-text" style="padding: 0 12px 0 0; font-size: 14px; line-height: 1.4; color: %1$s; word-break: break-word;">%2$s</td><td align="right" style="text-align: right; white-space: nowrap; vertical-align: middle;">%3$s</td></tr></table></td></tr>',
+			'<tr><td class="download-file" style="padding: 6px 0;"><table role="presentation" width="100%%" cellpadding="0" cellspacing="0" border="0"><tr><td class="download-file-name sce-text sce-stack" style="padding: 0 12px 0 0; font-size: 14px; line-height: 1.4; color: %1$s; word-break: break-word;">%2$s</td><td class="sce-stack sce-stack-button" align="right" style="text-align: right; white-space: nowrap; vertical-align: middle;">%3$s</td></tr></table></td></tr>',
 			self::color( 'text' ),
 			esc_html( $name ),
 			$button

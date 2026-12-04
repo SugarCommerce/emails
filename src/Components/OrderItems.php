@@ -298,7 +298,7 @@ class OrderItems extends Component {
 			}
 
 			$html .= sprintf(
-				'<tr class="order-meta-row"><td class="order-meta-label sce-muted" style="padding: %1$s 16px 2px 0; font-size: 13px; color: %2$s;">%3$s</td><td class="order-meta-value sce-text" style="padding: %1$s 0 2px; font-size: 13px; text-align: right; color: %4$s;">%5$s</td></tr>',
+				'<tr class="order-meta-row"><td class="order-meta-label sce-muted" style="padding: %1$s 16px 2px 0; font-size: 13px; color: %2$s;">%3$s</td><td class="order-meta-value sce-text" style="padding: %1$s 0 2px; font-size: 13px; text-align: right; white-space: nowrap; color: %4$s;">%5$s</td></tr>',
 				$first ? '18px' : '2px',
 				self::color( 'muted' ),
 				esc_html( $name ),
