@@ -334,6 +334,18 @@ if ( ! function_exists( 'wp_get_attachment_image_url' ) ) {
 	}
 }
 
+if ( ! function_exists( 'get_post_mime_type' ) ) {
+	function get_post_mime_type( $id ) {
+		return $GLOBALS['re_mime'][ (int) $id ] ?? 'image/png';
+	}
+}
+
+if ( ! function_exists( 'get_attached_file' ) ) {
+	function get_attached_file( $id ) {
+		return '/uploads/' . (int) $id . ( 'image/svg+xml' === ( $GLOBALS['re_mime'][ (int) $id ] ?? '' ) ? '.svg' : '.png' );
+	}
+}
+
 if ( ! function_exists( '_doing_it_wrong' ) ) {
 	function _doing_it_wrong( $function_name, $message, $version ) {
 		$GLOBALS['re_wrong'][] = [ $function_name, $message ];

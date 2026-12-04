@@ -32,7 +32,7 @@ final class Panels {
 	 *
 	 * @var array<int, string>
 	 */
-	public const array PARTS = [ 'enabled', 'recipient', 'subject', 'heading', 'body' ];
+	public const array PARTS = [ 'enabled', 'recipient', 'subject', 'heading', 'subtitle', 'body' ];
 
 
 	/**
@@ -351,9 +351,10 @@ final class Panels {
 		}
 
 		$default += [
-			'subject' => (string) $email['subject'],
-			'heading' => '',
-			'body'    => (string) $email['body'],
+			'subject'  => (string) $email['subject'],
+			'heading'  => '',
+			'subtitle' => '',
+			'body'     => (string) $email['body'],
 		];
 
 		$parts += [
@@ -374,6 +375,14 @@ final class Panels {
 				// the subject.
 				'placeholder' => '' !== trim( (string) ( $email['heading'] ?? '' ) ) ? (string) $email['heading'] : $this->mailer->label( 'heading_empty' ),
 				'tooltip'     => $this->mailer->label( 'heading_tip' ),
+			],
+			// The line under the heading, in the designs that draw one.
+			'subtitle' => [
+				'type'        => 'text',
+				'label'       => $this->mailer->label( 'subtitle' ),
+				'class'       => 'large-text',
+				'placeholder' => '' !== trim( (string) ( $email['subtitle'] ?? '' ) ) ? (string) $email['subtitle'] : $this->mailer->label( 'subtitle_empty' ),
+				'tooltip'     => $this->mailer->label( 'subtitle_tip' ),
 			],
 			'body'    => [
 				'type'    => 'wysiwyg',

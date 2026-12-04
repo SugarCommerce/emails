@@ -179,7 +179,10 @@ $mailer = Mailer::register( 'myshop', [
 $mailer->send( 'receipt', $order_id );
 ```
 
-An email can be registered with a `heading` and a `subtitle` (the line under it); tags work in both.
+An email can be registered with a `heading` and a `subtitle` (the line under it); tags work in both, and both are
+boxes on its panel, left empty for the registered wording. An SVG logo is warned about on the Look card (Gmail and
+Outlook do not draw one); `logo_png_url`, a callable returning an address, adds "Make a PNG copy" where the server's
+Imagick can read SVG (`Look::png_copy()` makes it).
 `footer_links`, a callable given an email's id that returns `[ 'words' => 'url' ]`, puts links over the footer of the
 emails it gives them to -- a way back to the buyer's account, where to write -- and none on one to the site.
 

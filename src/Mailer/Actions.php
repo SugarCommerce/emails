@@ -176,7 +176,8 @@ final class Actions {
 		$overrides = [];
 
 		$subject = trim( sanitize_text_field( (string) ( $payload['subject'] ?? '' ) ) );
-		$heading = trim( sanitize_text_field( (string) ( $payload['heading'] ?? '' ) ) );
+		$heading  = trim( sanitize_text_field( (string) ( $payload['heading'] ?? '' ) ) );
+		$subtitle = trim( sanitize_text_field( (string) ( $payload['subtitle'] ?? '' ) ) );
 		$body    = trim( wp_kses_post( (string) ( $payload['body'] ?? '' ) ) );
 
 		if ( '' !== $subject ) {
@@ -185,6 +186,10 @@ final class Actions {
 
 		if ( '' !== $heading ) {
 			$overrides['context'] = [ 'title' => $heading ];
+		}
+
+		if ( '' !== $subtitle ) {
+			$overrides['context'] = [ 'subtitle' => $subtitle ] + ( $overrides['context'] ?? [] );
 		}
 
 		if ( '' !== $body ) {
@@ -220,6 +225,10 @@ final class Actions {
 		// what is on the screen.
 		if ( array_key_exists( 'heading', $payload ) && '' === trim( (string) $payload['heading'] ) ) {
 			$look['no_heading'] = true;
+		}
+
+		if ( array_key_exists( 'subtitle', $payload ) && '' === trim( (string) $payload['subtitle'] ) ) {
+			$look['no_subtitle'] = true;
 		}
 
 		return $look;

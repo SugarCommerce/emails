@@ -885,6 +885,62 @@ final class MailerTest extends TestCase {
 		$this->assertStringNotContainsString( '{subtitle}', $html );
 	}
 
+	/**
+	 * The line under the heading is edited on the panel as the heading is:
+	 * saved, it is sent; typed and not saved, it is previewed; emptied, the
+	 * email's own is used.
+	 */
+	public function test_the_subtitle_is_edited_on_the_panel(): void {
+		$mailer = $this->mailer(
+			static function ( Mailer $mailer ): void {
+				$mailer->register_email(
+					'receipt',
+					[
+						'subject'  => 'Order {order_number}',
+						'subtitle' => 'Order #{order_number}',
+						'body'     => 'Thanks.',
+					]
+				);
+			}
+		);
+
+		$part = $mailer->fields()['email_receipt']['fields']['subtitle'];
+
+		$this->assertSame( 'text', $part['type'] );
+		$this->assertSame( 'Order #{order_number}', $part['placeholder'] );
+
+		$this->saved( [ 'email_receipt' => [ 'subtitle' => 'Ref {order_number}' ] ] );
+		$mailer->send( 'receipt', 5 );
+		$this->assertMatchesRegularExpression( '/<p[^>]*>Ref A-5<\/p>/', (string) $this->last_mail()['message'] );
+
+		$preview = static fn( array $payload ): string => html_entity_decode( (string) $mailer->actions()->preview( 'receipt' )( $payload )['data']['html'], ENT_QUOTES );
+
+		$this->assertStringContainsString( 'Typed A-1001', $preview( [ 'subtitle' => 'Typed {order_number}' ] ) );
+		$this->assertStringContainsString( 'Order #A-1001', $preview( [ 'subtitle' => '' ] ) );
+		$this->assertStringNotContainsString( 'Ref A-1001', $preview( [ 'subtitle' => '' ] ) );
+	}
+
+	/**
+	 * An SVG logo is warned about on the Look card -- Gmail and Outlook do
+	 * not draw one -- and a PNG logo is not.
+	 */
+	public function test_an_svg_logo_is_warned_about(): void {
+		$GLOBALS['re_mime'] = [ 9 => 'image/svg+xml' ];
+		$mailer             = $this->mailer( null, [ 'logo_png_url' => static fn(): string => 'https://example.test/png-copy' ] );
+
+		$this->saved( [ 'email_logo' => 9 ] );
+		$this->assertTrue( $mailer->look()->logo_is_svg() );
+		$this->assertStringContainsString( 'Gmail and Outlook can’t show SVG logos', (string) $mailer->look_card()->fields()['email_logo']['description'] );
+
+		// The way to a PNG copy only where the server could make one.
+		$this->assertSame( \SugarCommerce\Emails\Mailer\Look::can_rasterise(), str_contains( (string) $mailer->look_card()->fields()['email_logo']['description'], 'Make a PNG copy' ) );
+
+		$this->saved( [ 'email_logo' => 10 ] );
+		$this->assertFalse( $mailer->look()->logo_is_svg() );
+		$this->assertSame( '', (string) $mailer->look_card()->fields()['email_logo']['description'] );
+		$this->assertInstanceOf( \WP_Error::class, $mailer->look()->png_copy( 10 ) );
+	}
+
 	public function test_the_footer_is_the_default_while_the_box_is_empty(): void {
 		$mailer = $this->mailer(
 			null,
@@ -1066,14 +1122,15 @@ final class MailerTest extends TestCase {
 
 		$this->assertSame( 'email_editor', $receipt['type'] );
 		$this->assertSame( [ 'mail', 'sent' ], [ $receipt['tab'], $receipt['section'] ] );
-		$this->assertSame( [ 'enabled', 'subject', 'heading', 'body' ], array_keys( $receipt['fields'] ) );
+		$this->assertSame( [ 'enabled', 'subject', 'heading', 'subtitle', 'body' ], array_keys( $receipt['fields'] ) );
 		$this->assertSame( 'Send it', $receipt['fields']['enabled']['label'] );
 		$this->assertSame(
 			[
 				'enabled'  => 1,
 				'subject'  => 'S',
 				'heading'  => '',
-				'body'    => "<p>B</p>\n",
+				'subtitle' => '',
+				'body'     => "<p>B</p>\n",
 			],
 			$receipt['default']
 		);
@@ -1095,7 +1152,7 @@ final class MailerTest extends TestCase {
 		// Only a note to the site has somewhere else to send it.
 		$sale = $fields['email_admin_sale'];
 
-		$this->assertSame( [ 'enabled', 'recipient', 'subject', 'heading', 'body' ], array_keys( $sale['fields'] ) );
+		$this->assertSame( [ 'enabled', 'recipient', 'subject', 'heading', 'subtitle', 'body' ], array_keys( $sale['fields'] ) );
 		$this->assertSame( 'admin@example.test', $sale['fields']['recipient']['placeholder'] );
 		$this->assertSame( 0, $sale['default']['enabled'] );
 		$this->assertSame(
@@ -1192,7 +1249,7 @@ final class MailerTest extends TestCase {
 
 		$panel = $this->with_own_settings()->fields()['email_summary'];
 
-		$this->assertSame( [ 'enabled', 'frequency', 'day', 'note', 'recipient', 'subject', 'heading', 'body' ], array_keys( $panel['fields'] ), 'Under the switch; a part every panel has is not replaced, and a broken one is left out.' );
+		$this->assertSame( [ 'enabled', 'frequency', 'day', 'note', 'recipient', 'subject', 'heading', 'subtitle', 'body' ], array_keys( $panel['fields'] ), 'Under the switch; a part every panel has is not replaced, and a broken one is left out.' );
 		$this->assertSame( 'How often', $panel['fields']['frequency']['label'] );
 		$this->assertSame( [ 'frequency' => 'weekly' ], $panel['fields']['day']['show_when'] );
 		$this->assertSame( 'weekly', $panel['default']['frequency'] );

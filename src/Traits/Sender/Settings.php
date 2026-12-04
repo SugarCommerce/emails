@@ -164,6 +164,11 @@ trait Settings {
 			$stored['context']['title'] = (string) $saved['heading'];
 		}
 
+		// And the line under it, the same way.
+		if ( '' !== trim( (string) ( $saved['subtitle'] ?? '' ) ) && ! $this->mailer->look()->tried( 'no_subtitle' ) ) {
+			$stored['context']['subtitle'] = (string) $saved['subtitle'];
+		}
+
 		return $stored;
 	}
 

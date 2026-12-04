@@ -138,6 +138,12 @@ final class LookCard {
 				'size_key'     => $store->key( 'logo_height' ),
 				'size_default' => 'medium',
 				'size_label'   => $label( 'logo_height' ),
+
+				// An SVG is not drawn by Gmail or Outlook: said under it,
+				// with the way to a PNG copy where the server can make one
+				// and the plugin gives the address that does
+				// (`logo_png_url`).
+				'description'  => $this->svg_warning(),
 			],
 
 			// Empty is the plugin's default footer -- shown in the box as
@@ -334,5 +340,25 @@ final class LookCard {
 			],
 			(array) $this->mailer->config( 'look_card', [] )
 		);
+	}
+
+	/**
+	 * What is said under an SVG logo: that it will not show, and the way
+	 * to a PNG copy where there is one.
+	 *
+	 * @return string Markup; empty for any other logo.
+	 */
+	private function svg_warning(): string {
+		$look = $this->mailer->look();
+
+		if ( ! $look->logo_is_svg() ) {
+			return '';
+		}
+
+		$url  = $this->mailer->config( 'logo_png_url' );
+		$link = Look::can_rasterise() && is_callable( $url ) ? (string) $url() : '';
+
+		return '<strong>' . esc_html( $this->mailer->label( 'logo_svg' ) ) . '</strong>'
+			. ( '' === $link ? '' : ' <a href="' . esc_url( $link ) . '">' . esc_html( $this->mailer->label( 'logo_png' ) ) . '</a>' );
 	}
 }

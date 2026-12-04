@@ -141,6 +141,10 @@ final class Mailer {
 		// `[ 'words' => 'url' ]`. See Look::settings().
 		'footer_links'    => null,
 
+		// The address that makes a PNG copy of an SVG logo, for the Look
+		// card's warning; none, and the card only warns.
+		'logo_png_url'    => null,
+
 		// Where each email's panel goes on the settings screen.
 		'panel'           => [
 			'tab'     => 'emails',

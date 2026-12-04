@@ -453,6 +453,104 @@ final class Look {
 	}
 
 	/**
+	 * Whether the chosen logo is an SVG, which Gmail and Outlook do not
+	 * draw: the email goes with an empty space where the logo should be.
+	 *
+	 * @param int|null $logo An attachment id; the chosen one when null.
+	 *
+	 * @return bool
+	 */
+	public function logo_is_svg( ?int $logo = null ): bool {
+		$logo ??= (int) $this->chosen()['logo'];
+
+		if ( $logo < 1 ) {
+			return false;
+		}
+
+		$type = function_exists( 'get_post_mime_type' ) ? (string) get_post_mime_type( $logo ) : '';
+		$file = function_exists( 'get_attached_file' ) ? (string) get_attached_file( $logo ) : '';
+
+		return 'image/svg+xml' === $type || str_ends_with( strtolower( $file ), '.svg' );
+	}
+
+	/**
+	 * Whether this server can draw an SVG as a PNG: Imagick, with its SVG
+	 * reader. GD cannot read SVG at all.
+	 *
+	 * @return bool
+	 */
+	public static function can_rasterise(): bool {
+		if ( ! class_exists( 'Imagick' ) ) {
+			return false;
+		}
+
+		try {
+			return [] !== \Imagick::queryFormats( 'SVG' );
+		} catch ( \Throwable $error ) {
+			return false;
+		}
+	}
+
+	/**
+	 * A PNG copy of an SVG logo, added to the media library beside it.
+	 *
+	 * Drawn at three times the tallest size a logo is shown, so it is sharp
+	 * on a high-density screen. The original is left as it is.
+	 *
+	 * @param int $logo The SVG's attachment id.
+	 *
+	 * @return int|\WP_Error The new attachment's id.
+	 */
+	public function png_copy( int $logo ): int|\WP_Error {
+		$file = (string) get_attached_file( $logo );
+
+		if ( ! $this->logo_is_svg( $logo ) || ! is_readable( $file ) ) {
+			return new \WP_Error( $this->mailer->hook( 'logo_not_svg' ), $this->mailer->label( 'logo_png_failed' ) );
+		}
+
+		if ( ! self::can_rasterise() ) {
+			return new \WP_Error( $this->mailer->hook( 'logo_cannot_convert' ), $this->mailer->label( 'logo_png_failed' ) );
+		}
+
+		$height = 3 * max( 72, ...array_values( $this->heights() ) );
+		$target = preg_replace( '/\.svg$/i', '', $file ) . '-email.png';
+
+		try {
+			$image = new \Imagick();
+			$image->setBackgroundColor( new \ImagickPixel( 'transparent' ) );
+			$image->setResolution( 288, 288 );
+			$image->readImage( $file );
+			$image->setImageFormat( 'png32' );
+			$image->thumbnailImage( 0, $height );
+			$image->writeImage( $target );
+			$image->clear();
+		} catch ( \Throwable $error ) {
+			return new \WP_Error( $this->mailer->hook( 'logo_cannot_convert' ), $this->mailer->label( 'logo_png_failed' ) );
+		}
+
+		$id = wp_insert_attachment(
+			[
+				'post_mime_type' => 'image/png',
+				'post_title'     => get_the_title( $logo ) . ' (PNG)',
+				'post_status'    => 'inherit',
+			],
+			$target,
+			0,
+			true
+		);
+
+		if ( is_wp_error( $id ) ) {
+			return $id;
+		}
+
+		if ( function_exists( 'wp_generate_attachment_metadata' ) ) {
+			wp_update_attachment_metadata( (int) $id, wp_generate_attachment_metadata( (int) $id, $target ) );
+		}
+
+		return (int) $id;
+	}
+
+	/**
 	 * How tall a logo is drawn: the names on the card, and the pixels.
 	 *
 	 * @return array<string, int>
