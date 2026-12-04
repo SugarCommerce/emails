@@ -14,6 +14,7 @@ namespace SugarCommerce\Emails\Mailer;
 
 use SugarCommerce\Emails\Emails;
 use SugarCommerce\Emails\Mailer;
+use SugarCommerce\Emails\Render\Scheme;
 use SugarCommerce\Emails\Utils\Runtime;
 use SugarCommerce\Plugin\Assets;
 
@@ -204,7 +205,7 @@ final class LookCard {
 
 		return [
 			'success' => true,
-			'data'    => [ 'html' => $actions->frame( (string) $html ) ],
+			'data'    => [ 'html' => $actions->frame( (string) $html, Scheme::of( $payload['look_scheme'] ?? '' ) ) ],
 		];
 	}
 
@@ -252,7 +253,16 @@ final class LookCard {
 			$parts[] = $store->key( $part ) . ':look_' . $part;
 		}
 
-		return sprintf(
+		// Light or dark mail app, above it: a preview is light unless
+		// somebody asks to see the dark-mode version.
+		$toggle = sprintf(
+			'<div class="sugarcommerce-emails-look-scheme" role="group" aria-label="%1$s"><button type="button" class="button" data-scheme="light" aria-pressed="true">%2$s</button><button type="button" class="button" data-scheme="dark" aria-pressed="false">%3$s</button></div>',
+			esc_attr( $this->mailer->label( 'look_scheme' ) ),
+			esc_html( $this->mailer->label( 'look_light' ) ),
+			esc_html( $this->mailer->label( 'look_dark' ) )
+		);
+
+		return $toggle . sprintf(
 			'<div class="sugarcommerce-emails-look-preview" aria-live="polite" data-endpoint="%1$s" data-nonce="%2$s" data-action="%3$s" data-parts="%4$s" data-colour="%5$s" data-failed="%6$s"><p class="sugarcommerce-emails-look-preview__status">%7$s</p></div>',
 			esc_url( (string) $endpoint ),
 			esc_attr( function_exists( 'wp_create_nonce' ) ? wp_create_nonce( 'wp_rest' ) : '' ),

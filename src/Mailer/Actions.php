@@ -16,6 +16,7 @@ use SugarCommerce\Emails\Delivery;
 use SugarCommerce\Emails\Emails;
 use SugarCommerce\Emails\Mailer;
 use SugarCommerce\Emails\Models\Message;
+use SugarCommerce\Emails\Render\Scheme;
 use WP_Error;
 
 /**
@@ -74,7 +75,7 @@ final class Actions {
 			return [
 				'success' => true,
 				'message' => $mailer->label( 'preview_note' ),
-				'data'    => [ 'html' => $this->frame( (string) $html ) ],
+				'data'    => [ 'html' => $this->frame( (string) $html, Scheme::of( $payload['look_scheme'] ?? '' ) ) ],
 			];
 		};
 	}
@@ -144,15 +145,23 @@ final class Actions {
 	 * HTML a tag or a pasted body put there, and a preview is no place for
 	 * it to run as the signed-in admin. Links still open, in a new tab.
 	 *
-	 * @param string $html The email, a whole page of markup.
+	 * @param string $html   The email, a whole page of markup.
+	 * @param string $scheme `light`, the default, or `dark`: the mail app
+	 *                       it is previewed as.
 	 *
 	 * @return string
 	 */
-	public function frame( string $html ): string {
+	public function frame( string $html, string $scheme = 'light' ): string {
+		// Light, unless asked: the admin's own dark mode is not the mail
+		// app of whoever reads the email (Render\Scheme).
+		$scheme = Scheme::of( $scheme );
+
 		return sprintf(
-			'<iframe class="sugarcommerce-emails-preview" title="%1$s" sandbox="allow-popups allow-popups-to-escape-sandbox" style="width:100%%;height:600px;border:1px solid #dcdcde;border-radius:4px;background:#fff" srcdoc="%2$s"></iframe>',
+			'<iframe class="sugarcommerce-emails-preview" title="%1$s" sandbox="allow-popups allow-popups-to-escape-sandbox" style="width:100%%;height:600px;border:1px solid #dcdcde;border-radius:4px;background:%3$s;color-scheme:%4$s" srcdoc="%2$s"></iframe>',
 			esc_attr( $this->mailer->label( 'preview_title' ) ),
-			htmlspecialchars( $html, ENT_QUOTES, 'UTF-8', true )
+			htmlspecialchars( Scheme::force( $html, $scheme ), ENT_QUOTES, 'UTF-8', true ),
+			'dark' === $scheme ? '#111' : '#fff',
+			$scheme
 		);
 	}
 

@@ -376,4 +376,25 @@ final class DesignTest extends TestCase {
 		$this->assertStringNotContainsString( '{', $text );
 		$this->assertStringNotContainsString( '<', $text );
 	}
+
+	/**
+	 * A preview is the light mail app's unless the dark one is asked for,
+	 * whatever the computer is set to; what is sent keeps both.
+	 */
+	public function test_a_preview_is_light_unless_dark_is_asked_for(): void {
+		$sent = Email::make()->subject( 'Hi' )->content( '<p>Thanks.</p>' )->template( 'notification' )->html();
+
+		$this->assertStringContainsString( '@media (prefers-color-scheme: dark)', $sent );
+
+		$light = \SugarCommerce\Emails\Render\Scheme::force( $sent );
+		$dark  = \SugarCommerce\Emails\Render\Scheme::force( $sent, 'dark' );
+
+		$this->assertStringNotContainsString( 'prefers-color-scheme', $light );
+		$this->assertStringContainsString( '@media not all', $light );
+		$this->assertStringContainsString( '<meta name="color-scheme" content="light">', $light );
+		$this->assertStringNotContainsString( 'light dark', $light );
+		$this->assertStringContainsString( '@media all', $dark );
+		$this->assertStringContainsString( '<meta name="color-scheme" content="dark">', $dark );
+		$this->assertSame( 'light', \SugarCommerce\Emails\Render\Scheme::of( 'sepia' ) );
+	}
 }

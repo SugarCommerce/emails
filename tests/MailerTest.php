@@ -941,6 +941,30 @@ final class MailerTest extends TestCase {
 		$this->assertInstanceOf( \WP_Error::class, $mailer->look()->png_copy( 10 ) );
 	}
 
+	/**
+	 * The Look card's preview and an email card's are the light mail app's
+	 * by default, and the dark one's when the toggle asks; the toggle is
+	 * over the card's preview.
+	 */
+	public function test_previews_are_light_unless_the_toggle_says_dark(): void {
+		$mailer = $this->mailer();
+
+		$light = html_entity_decode( (string) $mailer->look_card()->preview( [] )['data']['html'], ENT_QUOTES );
+		$dark  = html_entity_decode( (string) $mailer->look_card()->preview( [ 'look_scheme' => 'dark' ] )['data']['html'], ENT_QUOTES );
+		$email = html_entity_decode( (string) $mailer->actions()->preview( 'receipt' )( [] )['data']['html'], ENT_QUOTES );
+
+		$this->assertStringContainsString( '@media not all', $light );
+		$this->assertStringContainsString( 'color-scheme:light', $light );
+		$this->assertStringContainsString( '@media all', $dark );
+		$this->assertStringContainsString( 'color-scheme:dark', $dark );
+		$this->assertStringContainsString( '@media not all', $email );
+
+		$markup = (string) $mailer->look_card()->fields()['email_look_preview']['html'];
+
+		$this->assertStringContainsString( 'data-scheme="light" aria-pressed="true">Light mail app</button>', $markup );
+		$this->assertStringContainsString( 'data-scheme="dark" aria-pressed="false">Dark mail app</button>', $markup );
+	}
+
 	public function test_the_footer_is_the_default_while_the_box_is_empty(): void {
 		$mailer = $this->mailer(
 			null,

@@ -24,6 +24,10 @@
 
 	const config = frame.dataset;
 
+	// Light or dark mail app: what the preview is drawn as. Light until
+	// somebody asks, whatever the computer's own setting is.
+	let scheme = 'light';
+
 	// The card's controls, by the setting each saves under, and the name
 	// each travels under in a request.
 	const PARTS = {};
@@ -83,6 +87,8 @@
 				values[ PARTS[ setting ] ] = value;
 			}
 		} );
+
+		values.look_scheme = scheme;
 
 		return values;
 	}
@@ -263,6 +269,25 @@
 		window.clearTimeout( timer );
 		timer = window.setTimeout( draw, 350 );
 	}
+
+	const schemes = document.querySelectorAll(
+		'.sugarcommerce-emails-look-scheme [data-scheme]'
+	);
+
+	schemes.forEach( function ( button ) {
+		button.addEventListener( 'click', function () {
+			scheme = button.dataset.scheme || 'light';
+
+			schemes.forEach( function ( other ) {
+				other.setAttribute(
+					'aria-pressed',
+					other === button ? 'true' : 'false'
+				);
+			} );
+
+			draw();
+		} );
+	} );
 
 	card.addEventListener( 'input', changed );
 	card.addEventListener( 'change', changed );
