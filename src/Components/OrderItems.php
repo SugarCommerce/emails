@@ -61,7 +61,8 @@ class OrderItems extends Component {
 	 *     @type array<int, array<string, mixed>> $items     Lines: `name`, `quantity`, `price` (each),
 	 *                                                       optionally `total` (the line), `detail`
 	 *                                                       (the tier, in quieter words) and `lines`
-	 *                                                       (more quiet lines under it) and
+	 *                                                       (more quiet lines under it), `html`
+	 *                                                       (lines of markup, kept to a post's) and
 	 *                                                       `image` (a picture's URL).
 	 *     @type array<int, array<string, mixed>> $rows      The sums under the lines, each `label`,
 	 *                                                       `amount` and optionally `key` and
@@ -178,6 +179,15 @@ class OrderItems extends Component {
 		foreach ( (array) ( $item['lines'] ?? [] ) as $more ) {
 			if ( is_scalar( $more ) && '' !== trim( (string) $more ) ) {
 				$quiet .= '<br /><span class="order-item-detail sce-muted" style="font-size: 13px; color: ' . self::color( 'muted' ) . ';">' . esc_html( (string) $more ) . '</span>';
+			}
+		}
+
+		// Markup of the plugin's own under it -- a note with a link in it --
+		// each on a line of its own, as given and kept to what a post may
+		// hold.
+		foreach ( (array) ( $item['html'] ?? [] ) as $more ) {
+			if ( is_string( $more ) && '' !== trim( $more ) ) {
+				$quiet .= '<span class="order-item-detail sce-muted" style="font-size: 13px; color: ' . self::color( 'muted' ) . ';"><br />' . wp_kses_post( $more ) . '</span>';
 			}
 		}
 

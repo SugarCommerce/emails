@@ -259,6 +259,7 @@ final class DesignTest extends TestCase {
 						'detail' => 'Studio',
 						'price' => 1200,
 						'lines' => [ '£10.00 excl. VAT · VAT 20%' ],
+						'html'  => [ '<a href="https://example.org/discord">Join the Discord</a><script>x</script>' ],
 					],
 				],
 				'rows'      => [
@@ -289,6 +290,8 @@ final class DesignTest extends TestCase {
 		$this->assertStringContainsString( '>INV-0001</td>', $html );
 		$this->assertStringContainsString( 'Studio</span>', $html );
 		$this->assertStringContainsString( '£10.00 excl. VAT · VAT 20%', $html );
+		$this->assertStringContainsString( '<br /><a href="https://example.org/discord">Join the Discord</a>', $html );
+		$this->assertStringNotContainsString( '<script>', $html );
 		$this->assertMatchesRegularExpression( '/font-weight: 700;[^>]*>Total \(GBP\)<\/td><td[^>]*>£12.00</', $html );
 		$this->assertMatchesRegularExpression( '/<td colspan="2"[^>]*>Includes VAT 20%: £2.00<\/td>/', $html );
 		$this->assertStringContainsString( '>Visa ···· 4242</td>', $html );
