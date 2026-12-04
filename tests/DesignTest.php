@@ -324,6 +324,10 @@ final class DesignTest extends TestCase {
 			} else {
 				$this->assertStringContainsString( '<meta name="color-scheme" content="light dark">', $html, $design );
 				$this->assertStringContainsString( '@media (prefers-color-scheme: dark)', $html, $design );
+
+				// The card the words are on goes dark with them, or light
+				// words are left on white.
+				$this->assertMatchesRegularExpression( '/<td class="[^"]*sce-content[^"]*sce-card[^"]*"/', $html, $design );
 			}
 		}
 	}
