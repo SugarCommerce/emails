@@ -133,6 +133,25 @@ class Templates {
 	}
 
 	/**
+	 * The design a name is drawn in: itself, or for a retired one the one
+	 * that replaced it. For the palette, which needs to know before the
+	 * design is read.
+	 *
+	 * @param string $template Template name, as given.
+	 *
+	 * @return string
+	 */
+	public static function resolve( string $template ): string {
+		$template = self::name( $template );
+
+		if ( isset( self::$files[ $template ] ) ) {
+			return $template;
+		}
+
+		return self::RETIRED[ $template ] ?? $template;
+	}
+
+	/**
 	 * A template name that can only name a file in a templates directory.
 	 *
 	 * The name went straight into a path, so `../../wp-config` was a

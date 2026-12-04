@@ -40,6 +40,7 @@ final class Components {
 	 * @var array<int, class-string<Component>>
 	 */
 	private const array SHIPPED = [
+		\SugarCommerce\Emails\Components\Addresses::class,
 		\SugarCommerce\Emails\Components\Alert::class,
 		\SugarCommerce\Emails\Components\Button::class,
 		\SugarCommerce\Emails\Components\CodeBlock::class,

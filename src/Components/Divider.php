@@ -33,7 +33,7 @@ class Divider extends Component {
 	 */
 	#[\Override]
 	public static function render( array $args = [] ): string {
-		return '<hr class="component component-divider" style="border: 0; border-top: 1px solid #e5e7eb; margin: 32px 0;">';
+		return '<table role="presentation" class="component component-divider" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 32px 0;"><tr><td class="sce-line" style="border-top: 1px solid ' . self::color( 'line' ) . '; font-size: 0; line-height: 0; height: 1px;">&nbsp;</td></tr></table>';
 	}
 
 

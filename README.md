@@ -62,8 +62,9 @@ ones. `Tags::for_editor( [ 'shop' ] )` is the list an `email_editor` field's Add
 
 ## Components
 
-Ten, by type: `button` (`text`, `url`, `background`), `alert` (`message`, `type`, optional bold `title`), `table`,
-`key_value_list`, `order_items`, `downloads_list`, `code_block`, `coupon`, `divider` and `spacer`.
+Eleven, by type: `button` (`text`, `url`, `style` -- `primary`, `secondary` or `small` -- and `note`), `alert`
+(`message`, `type`, optional bold `title`), `table`, `key_value_list`, `order_items`, `downloads_list`, `code_block`,
+`addresses`, `coupon`, `divider` and `spacer`.
 
 ```php
 Tags::add( 'shop', 'items', [
@@ -72,10 +73,28 @@ Tags::add( 'shop', 'items', [
 ] );
 ```
 
-`order_items` takes integer amounts in the smallest unit (written out by your `format` callable, by
-`sugarcommerce/money` when installed, or as `EUR 49.99`, `JPY 1,000`, `BHD 1.000` with the currency's own decimals) or strings already written out, and every word in it can be
-replaced through `labels`. Add your own with the `Runtime::hook( 'components' )` filter (a class
-implementing `Interfaces\Component`).
+`order_items` is a receipt in hairline rows, not a grid: each line's name with its `detail` (the tier), its quantity
+when more than one and any `lines` in quieter words under it, its price at the right; then the sums -- `subtotal`,
+`discount`, `shipping`, `tax`, `total`, or `rows` of your own (`label`, `amount`, `strong`; an empty amount is a line
+of words) -- and `meta` (paid with, the order, the date) and a `note`, with an optional `title` and `reference` over
+it. It takes integer amounts in the smallest unit (written out by your `format` callable, by `sugarcommerce/money`
+when installed, or as `EUR 49.99`, `JPY 1,000`, `BHD 1.000` with the currency's own decimals) or strings already
+written out, and every word in it can be replaced through `labels`.
+
+`downloads_list` is a card for each product: `name`, `detail`, `image`, `files` (each a small button, "Download ·
+ZIP · 1.2 GB", or with no `url` its `label` in quiet words), `limits`, `notes` (`title`, `text`, `url`, `code`),
+`keys` and `groups` -- what a bundle includes, each with its own files. `code_block` is a key or code in a box that
+selects whole, with a `label` over it and a `caption` under it. `addresses` is blocks of lines under small headings,
+two to a row ("Billed to", "From").
+
+**Each design's colours.** A component writes its colours inline, because Gmail's app for other accounts and Outlook
+drop a `<style>` block. An email says which design it is drawn in before its tags are filled in, and every component
+asks `Render\Palette` for that design's words, quiet words, hairlines, boxes and buttons -- the dark design's light
+words on its dark card, black buttons in Black and white, the email's colour elsewhere. A design a plugin brings gives
+its own through the `palette` hook. Each colour has a class too (`sce-text`, `sce-muted`, `sce-line`, `sce-surface`,
+`sce-code`...), which the light designs recolour for a mail client in dark mode.
+
+Add your own with the `Runtime::hook( 'components' )` filter (a class implementing `Interfaces\Component`).
 
 ## Building one by hand
 
@@ -122,6 +141,10 @@ shows a page on a GET, which link scanners follow by themselves. An address that
 ## Templates and theme overrides
 
 Five designs ship: `default` (Banner), `soft`, `mono` (Black and white), `notification` (Compact) and `dark`. Each
+is tables underneath, held at 600 pixels for Outlook, with `color-scheme` set: the light ones recolour for a mail
+client in dark mode, and the dark one says it is dark so nothing inverts it. A part that is only there for one
+value is marked `<!--if:subtitle-->` ... `<!--/if:subtitle-->` and goes when the value is empty, so no empty line is
+left under a heading with nothing under it. Each
 places its own heading and logo -- centred under a band, or at the left of a note -- so there is no setting for it;
 `{header_align}` still works in a theme's copy, and is `center` unless an email built by hand says otherwise. `plain`
 and `invoice` are no longer shipped: asked for by name, saved or registered, `plain` is drawn in `notification` and
@@ -155,6 +178,10 @@ $mailer = Mailer::register( 'myshop', [
 
 $mailer->send( 'receipt', $order_id );
 ```
+
+An email can be registered with a `heading` and a `subtitle` (the line under it); tags work in both.
+`footer_links`, a callable given an email's id that returns `[ 'words' => 'url' ]`, puts links over the footer of the
+emails it gives them to -- a way back to the buyer's account, where to write -- and none on one to the site.
 
 Built-in tags and emails are registered on `init` (or by whoever asks first); another plugin adds its own on
 `myshop_register_email_tags` and `myshop_register_emails`, or earlier -- an early registration waits and replaces a

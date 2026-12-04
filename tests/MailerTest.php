@@ -809,6 +809,76 @@ final class MailerTest extends TestCase {
 		$this->assertSame( '#abcdef', $this->mailer( null, [ 'colour' => '#ABCDEF' ] )->look()->colour() );
 	}
 
+	/**
+	 * A plugin's links go over the footer, for the emails it gives them to,
+	 * as links; the footer box stays text.
+	 */
+	public function test_footer_links_are_drawn_for_the_emails_given_them(): void {
+		$mailer = $this->mailer(
+			null,
+			[
+				'footer_links' => static fn( string $id ): array => 'admin_sale' === $id ? [] : [
+					'Lost this email? Sign in' => 'https://example.org/account',
+					'Write to <us>'            => 'mailto:help@example.org',
+					'Nowhere'                  => '',
+				],
+			]
+		);
+
+		$links = $mailer->look()->settings( 'receipt' )['context']['footer_links'];
+
+		$this->assertStringContainsString( '<a href="https://example.org/account"', $links );
+		$this->assertStringContainsString( 'href="mailto:help@example.org"', $links );
+		$this->assertStringContainsString( 'Write to &lt;us&gt;', $links );
+		$this->assertStringNotContainsString( 'Nowhere', $links );
+		$this->assertStringNotContainsString( 'text-decoration: underline', $links );
+		$this->assertSame( '', $mailer->look()->settings( 'admin_sale' )['context']['footer_links'] );
+
+		// And into the email, above its footer.
+		$mailer->send( 'receipt', 5 );
+		$this->assertStringContainsString( 'Lost this email? Sign in</a>', (string) $this->last_mail()['message'] );
+	}
+
+	/**
+	 * An email registered with a line under its heading has it, its tags
+	 * filled in; one without has no empty line there.
+	 */
+	public function test_a_registered_subtitle_is_drawn_under_the_heading(): void {
+		$mailer = $this->mailer(
+			static function ( Mailer $mailer ): void {
+				$mailer->register_email(
+					'receipt',
+					[
+						'subject'  => 'Order {order_number}',
+						'heading'  => 'Your downloads are ready',
+						'subtitle' => 'Order #{order_number}',
+						'body'     => 'Thanks.',
+					]
+				);
+				$mailer->register_email(
+					'plain',
+					[
+						'subject' => 'Hi',
+						'body'    => 'Thanks.',
+					]
+				);
+			}
+		);
+
+		$mailer->send( 'receipt', 5 );
+		$html = (string) $this->last_mail()['message'];
+
+		$this->assertStringContainsString( 'Your downloads are ready</h1>', $html );
+		$this->assertMatchesRegularExpression( '/<p[^>]*>Order #A-5<\/p>/', $html );
+		$this->assertStringNotContainsString( '<!--if:', $html );
+
+		$mailer->send( 'plain', 5 );
+		$html = (string) $this->last_mail()['message'];
+
+		$this->assertStringNotContainsString( 'opacity: 0.9;"></p>', $html );
+		$this->assertStringNotContainsString( '{subtitle}', $html );
+	}
+
 	public function test_the_footer_is_the_default_while_the_box_is_empty(): void {
 		$mailer = $this->mailer(
 			null,
@@ -1086,7 +1156,10 @@ final class MailerTest extends TestCase {
 							],
 							'day'       => [
 								'type'      => 'select',
-								'options'   => [ 1 => 'Monday', 3 => 'Wednesday' ],
+								'options'   => [
+									1 => 'Monday',
+									3 => 'Wednesday',
+								],
 								'default'   => static fn(): int => (int) ( $GLOBALS['re_options']['start_of_week'] ?? 1 ),
 								'show_when' => [ 'frequency' => 'weekly' ],
 							],
@@ -1095,7 +1168,10 @@ final class MailerTest extends TestCase {
 								'default'  => '',
 								'sanitize' => static fn( $value ): string => strtoupper( (string) $value ),
 							],
-							'subject'   => [ 'type' => 'text', 'default' => 'Not mine to take' ],
+							'subject'   => [
+								'type' => 'text',
+								'default' => 'Not mine to take',
+							],
 							'broken'    => 'not a field',
 						],
 					]

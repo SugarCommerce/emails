@@ -140,6 +140,7 @@ final class Registry {
 	 *                                        lines with a blank between or as
 	 *                                        markup.
 	 *     @type string          $heading     A title above the body.
+	 *     @type string          $subtitle    A line under the heading; tags work in it.
 	 *     @type string          $preheader   The line an inbox shows after the
 	 *                                        subject. Tags work in it.
 	 *     @type string          $template    A design of its own, by name.
@@ -411,6 +412,10 @@ final class Registry {
 				'subject'     => '',
 				'body'        => '',
 				'heading'     => '',
+
+				// A line under the heading, in the designs that have one.
+				// Tags work in it, as in the heading.
+				'subtitle'    => '',
 				'preheader'   => '',
 
 				// A design of its own, by name. Empty, and it is drawn in
@@ -460,7 +465,13 @@ final class Registry {
 				'content'     => $email['body'],
 				'tag_groups'  => [ $group ],
 				'preheader'   => (string) $email['preheader'],
-				'context'     => '' === (string) $email['heading'] ? [] : [ 'title' => (string) $email['heading'] ],
+				'context'     => array_filter(
+					[
+						'title'    => (string) $email['heading'],
+						'subtitle' => (string) $email['subtitle'],
+					],
+					'strlen'
+				),
 
 				// Where the site's own copy of this email comes from. The
 				// registered subject and body are the defaults; whatever

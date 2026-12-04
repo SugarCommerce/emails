@@ -15,98 +15,117 @@ namespace SugarCommerce\Emails\Components;
 use SugarCommerce\Emails\Abstracts\Component;
 
 /**
- * Button Component
+ * A button that is a button in every inbox.
  *
- * Email-safe button with minimal customization.
+ * A table cell with the colour as its `bgcolor` and the link inside it,
+ * which is the one shape Outlook on Windows draws as a filled box: a link
+ * with a background and padding of its own comes out there as a coloured
+ * word with no box round it. The padding is said twice, on the link for
+ * everybody and as `mso-padding-alt` on the cell for Outlook, so the whole
+ * box is the link everywhere it can be.
  *
- * @since 1.0.0
+ * Three looks. `primary`, the default, is the design's colour -- the
+ * shop's, or black in Black and white -- with words that can be read on
+ * it. `secondary` is an outline in the design's hairline colour, for the
+ * second thing an email offers. `small` is a quieter outlined button for a
+ * row of several, such as one per file.
  */
 class Button extends Component {
 
 	/**
-	 * Valid alignments
+	 * Draw it.
 	 *
-	 * @since 1.0.0
-	 * @var array
-	 */
-	private const array VALID_ALIGNMENTS = [ 'left', 'center', 'right' ];
-
-	/**
-	 * Render button component
+	 * @param array<string, mixed> $args {
+	 *     @type string $text       The words on it. Nothing is drawn without them.
+	 *     @type string $url        Where it goes.
+	 *     @type string $align      `left` (the default), `center` or `right`.
+	 *     @type string $style      `primary`, `secondary` or `small`.
+	 *     @type string $background A colour in place of the design's.
+	 *     @type string $color      The words' colour in place of the design's.
+	 *     @type string $note       A line of quiet words under it, such as
+	 *                              what it opens.
+	 *     @type bool   $inline     Drawn without the space round it, for a
+	 *                              button inside something else.
+	 * }
 	 *
-	 * @param array $args       {
-	 *
-	 * @type string $text       Button text (required)
-	 * @type string $url        Button URL
-	 * @type string $align      Alignment (left|center|right)
-	 * @type string $background Background color (optional)
-	 * @type string $color      Text color (optional)
-	 * @type string $style      Style variant (primary|secondary|outline) (optional)
-	 *                          }
-	 *
-	 * @return string Button HTML
-	 * @since 1.0.0
+	 * @return string
 	 */
 	#[\Override]
 	public static function render( array $args = [] ): string {
-		$text       = $args['text'] ?? '';
-		$url        = $args['url'] ?? '#';
-		$align      = $args['align'] ?? 'left';
-		$background = $args['background'] ?? '#2271b1';
-		$color      = $args['color'] ?? '#ffffff';
-		$style      = $args['style'] ?? 'primary';
+		$text = trim( (string) ( $args['text'] ?? '' ) );
 
-		if ( empty( $text ) ) {
+		if ( '' === $text ) {
 			return '';
 		}
 
-		if ( ! in_array( $align, self::VALID_ALIGNMENTS, true ) ) {
-			$align = 'left';
-		}
+		$button = self::button( $args, $text );
+		$align  = (string) ( $args['align'] ?? 'left' );
+		$align  = in_array( $align, [ 'left', 'center', 'right' ], true ) ? $align : 'left';
+		$note   = trim( (string) ( $args['note'] ?? '' ) );
 
-		// Check if this is a white/outline style button
-		$button_classes = 'component-button';
-		if ( strtolower( $background ) === '#ffffff' || strtolower( $background ) === 'white' || strtolower( $background ) === '#fff' ) {
-			$button_classes .= ' button-outline';
-		} elseif ( $style === 'secondary' ) {
-			$button_classes .= ' button-secondary';
-		} else {
-			$button_classes .= ' button-primary';
-		}
-
-		$button = sprintf(
-			'<a href="%s" class="%s" style="display: inline-block; background: %s; color: %s; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: 600;">%s</a>',
-			esc_url( $url ),
-			esc_attr( $button_classes ),
-			esc_attr( $background ),
-			esc_attr( $color ),
-			esc_html( $text )
-		);
-
-		if ( $align === 'center' ) {
-			$alignment = 'text-align: center;';
-		} elseif ( $align === 'right' ) {
-			$alignment = 'text-align: right;';
-		} else {
-			$alignment = '';
+		if ( ! empty( $args['inline'] ) ) {
+			return $button;
 		}
 
 		return sprintf(
-			'<div class="component component-button-wrapper button-align-%s" style="%s margin: 24px 0;">%s</div>',
-			esc_attr( $align ),
-			$alignment,
-			$button
+			'<table role="presentation" class="component component-button-wrapper" width="100%%" cellpadding="0" cellspacing="0" border="0" style="margin: 24px 0;"><tr><td align="%1$s" style="text-align: %1$s;">%2$s%3$s</td></tr></table>',
+			$align,
+			$button,
+			'' === $note ? '' : sprintf(
+				'<p class="sce-muted" style="margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: %1$s;">%2$s</p>',
+				self::color( 'muted' ),
+				esc_html( $note )
+			)
 		);
 	}
 
+	/**
+	 * The button itself: a one-cell table.
+	 *
+	 * @param array<string, mixed> $args What render() was given.
+	 * @param string               $text The words on it.
+	 *
+	 * @return string
+	 */
+	private static function button( array $args, string $text ): string {
+		$style = (string) ( $args['style'] ?? 'primary' );
+		$small = 'small' === $style;
+
+		if ( 'primary' === $style || ! in_array( $style, [ 'secondary', 'small' ], true ) ) {
+			$background = esc_attr( (string) ( $args['background'] ?? '' ) ) ?: self::color( 'accent' );
+			$color      = esc_attr( (string) ( $args['color'] ?? '' ) ) ?: self::color( 'on_accent' );
+			$border     = $background;
+			$class      = 'component-button button-primary';
+			$cell       = 'sce-button';
+		} else {
+			$background = esc_attr( (string) ( $args['background'] ?? '' ) ) ?: self::color( 'card' );
+			$color      = esc_attr( (string) ( $args['color'] ?? '' ) ) ?: self::color( 'heading' );
+			$border     = self::color( 'line' );
+			$class      = 'component-button button-secondary sce-heading';
+			$cell       = 'sce-button-outline';
+		}
+
+		$padding = $small ? '8px 14px' : '13px 26px';
+		$size    = $small ? '14px' : '16px';
+
+		return sprintf(
+			'<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="display: inline-table; border-collapse: separate;"><tr><td class="%10$s" bgcolor="%2$s" style="background: %2$s; border: 1px solid %3$s; border-radius: 8px; mso-padding-alt: %4$s;"><a href="%5$s" class="%1$s" target="_blank" style="display: inline-block; padding: %4$s; font-family: %6$s; font-size: %7$s; line-height: 1.25; font-weight: 600; color: %8$s; text-decoration: none; border-radius: 8px;">%9$s</a></td></tr></table>',
+			esc_attr( $class ),
+			$background,
+			$border,
+			$padding,
+			esc_url( (string) ( $args['url'] ?? '#' ) ),
+			self::font(),
+			$size,
+			$color,
+			esc_html( $text ),
+			$cell
+		);
+	}
 
 	/**
 	 * What a tag's callback is understood to be giving when it returns a
-	 * string rather than an array.
-	 *
-	 * Declared here rather than in a table somewhere else: this class is the
-	 * only thing that knows, and a table of these elsewhere is one more place
-	 * to add a component and forget it.
+	 * string rather than an array: the words on it.
 	 *
 	 * @return string
 	 */

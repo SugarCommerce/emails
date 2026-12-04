@@ -420,7 +420,7 @@ final class EmailTest extends TestCase {
 		// The set the README documents. A component taken away or added
 		// without the README saying so fails here.
 		$this->assertSame(
-			[ 'alert', 'button', 'code_block', 'coupon', 'divider', 'downloads_list', 'key_value_list', 'order_items', 'spacer', 'table' ],
+			[ 'addresses', 'alert', 'button', 'code_block', 'coupon', 'divider', 'downloads_list', 'key_value_list', 'order_items', 'spacer', 'table' ],
 			$types
 		);
 
@@ -853,8 +853,8 @@ final class EmailTest extends TestCase {
 				->html();
 
 			$this->assertStringContainsString( 'background: #ffe066;', $html, $template );
-			$this->assertStringContainsString( 'color: #111111; font-size: 32px', $html, $template );
-			$this->assertStringNotContainsString( 'color: white; font-size: 32px', $html, $template );
+			$this->assertStringContainsString( 'letter-spacing: -0.4px; color: #111111;">Your order</h1>', $html, $template );
+			$this->assertStringNotContainsString( 'color: #ffffff;">Your order</h1>', $html, $template );
 		}
 
 		foreach ( [ 'default', 'soft', 'notification' ] as $template ) {
@@ -887,7 +887,8 @@ final class EmailTest extends TestCase {
 		foreach ( [ 'default', 'dark', 'mono', 'soft' ] as $template ) {
 			$html = Email::make()->subject( 'Hi' )->content( '' )->template( $template )->context( [ 'header_align' => 'left' ] )->html();
 
-			$this->assertStringContainsString( 'padding: 48px 40px; text-align: center;', $html, $template );
+			$this->assertStringContainsString( 'padding: 40px 40px 3', $html, $template );
+			$this->assertStringContainsString( 'text-align: center;', $html, $template );
 		}
 
 		// Compact draws a logo now: a site that chose Plain, which had one,
@@ -910,7 +911,7 @@ final class EmailTest extends TestCase {
 		], Templates::RETIRED );
 		$this->assertSame( Templates::get( 'notification' ), Templates::get( 'plain' ) );
 		$this->assertSame( Templates::get( 'default' ), Templates::get( 'invoice' ) );
-		$this->assertStringContainsString( 'max-width: 480px', Templates::get( 'plain' ) );
+		$this->assertStringContainsString( 'max-width: 560px', Templates::get( 'plain' ) );
 	}
 
 	/**

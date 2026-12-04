@@ -69,10 +69,11 @@ class Alert extends Component {
 		}
 
 		return sprintf(
-			'<div class="component component-alert alert-%s" style="background: %s; border-left: 4px solid %s; color: #1f2937; padding: 16px; margin: 24px 0; border-radius: 4px;">%s</div>',
+			'<div class="component component-alert alert-%s sce-text" style="background: %s; border-left: 4px solid %s; color: %s; padding: 16px; margin: 24px 0; border-radius: 4px; font-size: 15px; line-height: 1.5;">%s</div>',
 			esc_attr( $type ),
 			$bg_color,
 			$color,
+			self::color( 'text' ),
 			wp_kses_post( $message )
 		);
 	}

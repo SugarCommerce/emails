@@ -1,5 +1,5 @@
-<!-- Template: Default -->
-<!-- Description: Clean, professional template suitable for all email types -->
+<!-- Template: Banner -->
+<!-- Description: A band of your colour across the top, the heading on it -->
 <!-- Supports: logo, title, subtitle, content, footer, colors -->
 
 <!DOCTYPE html>
@@ -7,6 +7,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="x-apple-disable-message-reformatting">
+    <meta name="format-detection" content="telephone=no, date=no, address=no, email=no, url=no">
+    <meta name="color-scheme" content="light dark">
+    <meta name="supported-color-schemes" content="light dark">
     <title>{subject}</title>
     <!--[if mso]>
     <noscript>
@@ -16,95 +21,75 @@
             </o:OfficeDocumentSettings>
         </xml>
     </noscript>
+    <style>td, th, div, p, a, h1, h2, h3 { font-family: Arial, sans-serif !important; }</style>
     <![endif]-->
     <style>
-        /* Reset and base styles */
-        body, table, td, a {
-            -webkit-text-size-adjust: 100%;
-            -ms-text-size-adjust: 100%;
+        :root { color-scheme: light dark; supported-color-schemes: light dark; }
+        body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+        table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+        img { -ms-interpolation-mode: bicubic; border: 0; outline: none; text-decoration: none; }
+        a { text-decoration: none; }
+        .sce-content p { margin: 0 0 16px; }
+        .sce-content h2, .sce-content h3 { margin: 28px 0 12px; line-height: 1.3; }
+        /* Links in the body: the design's link colour, bold rather than
+           underlined. */
+        .sce-content a { color: {color_link}; font-weight: 600; }
+        @media only screen and (max-width: 620px) {
+            .sce-container { width: 100% !important; }
+            .sce-outer { padding: 16px 8px !important; }
+            .sce-pad { padding: 28px 22px !important; }
+            .sce-head { padding: 32px 22px !important; }
+            .sce-title { font-size: 24px !important; }
         }
-
-        table, td {
-            mso-table-lspace: 0pt;
-            mso-table-rspace: 0pt;
-        }
-
-        img {
-            -ms-interpolation-mode: bicubic;
-            border: 0;
-            outline: none;
-            text-decoration: none;
-        }
-
-        /* Mobile responsive styles */
-        @media only screen and (max-width: 600px) {
-            .container {
-                width: 100% !important;
-            }
-
-            .content {
-                padding: 24px !important;
-            }
-
-            .header-content {
-                padding: 32px 24px !important;
-            }
-
-            h1 {
-                font-size: 26px !important;
-            }
-
-            .subtitle {
-                font-size: 14px !important;
-            }
-        }
-        /* Links in the body are the brand colour, or near-black where the brand
-           colour is too pale to read on white. */
-        .content a {
-            color: {color_link};
+        /* A mail client in dark mode (Apple Mail, Outlook for Mac, iOS):
+           the card dark, its words light, the shop's colour kept. */
+        @media (prefers-color-scheme: dark) {
+            .sce-body { background: #0f0f10 !important; }
+            .sce-card, .sce-button-outline { background: #1a1a1a !important; }
+            .sce-band-soft { background: #222222 !important; }
+            .sce-heading, .sce-heading a { color: #f3f4f6 !important; }
+            .sce-text { color: #e5e5e5 !important; }
+            .sce-muted, .sce-footer { color: #a1a1aa !important; }
+            .sce-line, .sce-card { border-color: #333333 !important; }
+            .sce-button-outline { border-color: #3f3f46 !important; }
+            .sce-surface { background: #232323 !important; }
+            .sce-code { background: #262626 !important; color: #f3f4f6 !important; border-color: #333333 !important; }
+            .sce-content a:not(.component-button) { color: #9ec5fe !important; }
         }
     </style>
 </head>
-<body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #f8f9fa;">
-<div style="padding: 40px 20px;">
-    <table class="container" role="presentation" width="600" cellpadding="0" cellspacing="0" align="center" style="margin: 0 auto; width: 100%; max-width: 600px;">
-        <tr>
-            <td style="background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
-                <!-- Header with solid color background -->
-                <table width="100%" cellpadding="0" cellspacing="0">
-                    <tr>
-                        <td class="header-content"
-                            style="background: {color_primary}; padding: 48px 40px; text-align: center;">
-                            {logo}
-                            <h1 style="margin: 20px 0 12px; color: {color_on_primary}; font-size: 32px; font-weight: 700; letter-spacing: -0.5px;">
-                                {title}</h1>
-                            <p class="subtitle"
-                               style="margin: 0; color: {color_on_primary}; font-size: 16px; line-height: 1.5;">
-                                {subtitle}</p>
-                        </td>
-                    </tr>
-                </table>
-
-                <!-- Main Content Area -->
-                <table width="100%" cellpadding="0" cellspacing="0">
-                    <tr>
-                        <td class="content" style="padding: 40px; color: #111111; font-size: 16px; line-height: 1.6;">
-                            {content}
-                        </td>
-                    </tr>
-                </table>
-            </td>
-        </tr>
-    </table>
-
-    <!-- Simple copyright line below the card -->
-    <table class="container" role="presentation" width="600" cellpadding="0" cellspacing="0" align="center" style="margin: 0 auto; width: 100%; max-width: 600px;">
-        <tr>
-            <td style="padding: 20px; text-align: center; color: #6b7280; font-size: 13px;">
-                {footer}
-            </td>
-        </tr>
-    </table>
+<body class="sce-body" style="margin: 0; padding: 0; width: 100%; word-spacing: normal; background: #f4f5f7;">
+<div role="article" aria-roledescription="email" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+<table role="presentation" class="sce-body" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f4f5f7" style="width: 100%; background: #f4f5f7;">
+    <tr>
+        <td class="sce-outer" align="center" style="padding: 40px 16px;">
+            <!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+            <table role="presentation" class="sce-container sce-card" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="width: 100%; max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 12px; border-collapse: separate; overflow: hidden;">
+                <tr>
+                    <td class="sce-head" align="center" bgcolor="{color_primary}" style="padding: 40px 40px 36px; text-align: center; background: {color_primary}; border-radius: 12px 12px 0 0;">
+                        <!--if:logo--><div style="margin: 0 0 20px;">{logo}</div><!--/if:logo-->
+                        <h1 class="sce-title" style="margin: 0; font-size: 30px; line-height: 1.25; font-weight: 700; letter-spacing: -0.4px; color: {color_on_primary};">{title}</h1>
+                        <!--if:subtitle--><p style="margin: 10px 0 0; font-size: 16px; line-height: 1.5; color: {color_on_primary}; opacity: 0.9;">{subtitle}</p><!--/if:subtitle-->
+                    </td>
+                </tr>
+                <tr>
+                    <td class="sce-pad sce-content sce-text" style="padding: 36px 40px 40px; color: #1f2937; font-size: 16px; line-height: 1.6; background: #ffffff;">
+                        {content}
+                    </td>
+                </tr>
+            </table>
+            <table role="presentation" class="sce-container" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; max-width: 600px; margin: 0 auto;">
+                <tr>
+                    <td class="sce-footer" align="center" style="padding: 24px 20px 8px; text-align: center; font-size: 13px; line-height: 1.6; color: #6b7280;">
+                        <!--if:footer_links--><p style="margin: 0 0 12px;">{footer_links}</p><!--/if:footer_links-->
+                        <!--if:footer--><p style="margin: 0;">{footer}</p><!--/if:footer-->
+                    </td>
+                </tr>
+            </table>
+            <!--[if mso]></td></tr></table><![endif]-->
+        </td>
+    </tr>
+</table>
 </div>
 </body>
 </html>

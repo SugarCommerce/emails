@@ -65,7 +65,7 @@ final class Email {
 	 *
 	 * @var string[]
 	 */
-	private const array MARKUP = [ 'content', 'logo', 'footer' ];
+	private const array MARKUP = [ 'content', 'logo', 'footer', 'footer_links' ];
 
 	/**
 	 * Who it goes to.

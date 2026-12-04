@@ -13,6 +13,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\Emails\Components;
 
 use SugarCommerce\Emails\Abstracts\Component;
+use SugarCommerce\Emails\Render\Palette;
 
 /**
  * Coupon Component
@@ -44,9 +45,9 @@ class Coupon extends Component {
 		$code        = $args['code'] ?? '';
 		$description = $args['description'] ?? '';
 		$expiry      = $args['expiry'] ?? '';
-		$background  = $args['background'] ?? '#fef3c7';
-		$border      = $args['border'] ?? '#f59e0b';
-		$color       = $args['color'] ?? '#111';
+		$background  = $args['background'] ?? Palette::get( 'surface' );
+		$border      = $args['border'] ?? Palette::get( 'accent' );
+		$color       = $args['color'] ?? Palette::get( 'heading' );
 
 		if ( empty( $code ) ) {
 			return '';
@@ -60,20 +61,22 @@ class Coupon extends Component {
 
 		if ( ! empty( $description ) ) {
 			$html .= sprintf(
-				'<div class="coupon-description" style="font-size: 16px; color: #374151; margin-bottom: 16px;">%s</div>',
+				'<div class="coupon-description" style="font-size: 16px; color: %s; margin-bottom: 16px;">%s</div>',
+				self::color( 'text' ),
 				esc_html( $description )
 			);
 		}
 
 		$html .= sprintf(
-			'<div class="coupon-code" style="background: white; display: inline-block; padding: 12px 24px; border-radius: 6px; font-family: monospace; font-size: 20px; font-weight: bold; letter-spacing: 2px; color: %s;">%s</div>',
+			'<div class="coupon-code sce-card" style="background: ' . self::color( 'card' ) . '; display: inline-block; padding: 12px 24px; border-radius: 6px; font-family: monospace; font-size: 20px; font-weight: bold; letter-spacing: 2px; color: %s;">%s</div>',
 			esc_attr( $color ),
 			esc_html( $code )
 		);
 
 		if ( ! empty( $expiry ) ) {
 			$html .= sprintf(
-				'<div class="coupon-expiry" style="font-size: 14px; color: #6b7280; margin-top: 12px;">%s</div>',
+				'<div class="coupon-expiry" style="font-size: 14px; color: %s; margin-top: 12px;">%s</div>',
+				self::color( 'muted' ),
 				esc_html( $expiry )
 			);
 		}

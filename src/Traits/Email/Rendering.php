@@ -12,6 +12,7 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\Emails\Traits\Email;
 
+use SugarCommerce\Emails\Render\Palette;
 use SugarCommerce\Emails\Render\Processor;
 use SugarCommerce\Emails\Tags;
 use SugarCommerce\Emails\Templates;
@@ -35,6 +36,26 @@ trait Rendering {
 	public function html(): string {
 		$processor = new Processor( $this->groups );
 
+		// Its components are drawn in the colours of the design that will
+		// wrap them, inline, while its tags are filled in. See Palette.
+		Palette::begin( Templates::resolve( $this->template ), $this->context );
+
+		try {
+			return $this->rendered( $processor );
+		} finally {
+			Palette::end();
+		}
+	}
+
+	/**
+	 * The finished email, with the palette begun.
+	 *
+	 * @param Processor $processor Fills its tags in.
+	 *
+	 * @return string
+	 */
+	private function rendered( Processor $processor ): string {
+
 		// The subject takes the same tags as the body — `Your order from
 		// {site_name}` is the first example in the README — and used to be
 		// sent as typed, because only the body was filled in. It is a
@@ -50,7 +71,10 @@ trait Rendering {
 		$unknown   = array_merge( $unknown, $processor->unknown() );
 
 		// The heading too, as words: a summary's says which period it is.
+		// And the line under it.
 		$title    = $this->titled( fn( string $tag ): string => $processor->plain( $tag, $this->data ) );
+		$problems = array_merge( $problems, $processor->problems() );
+		$subtitle = $this->titled( fn( string $tag ): string => $processor->plain( $tag, $this->data ), 'subtitle' );
 		$problems = array_merge( $problems, $processor->problems() );
 
 		$body = $processor->process( $this->content, $this->data );
@@ -58,7 +82,7 @@ trait Rendering {
 		$this->problems = array_merge( $problems, $processor->problems() );
 		$this->unknown  = array_values( array_unique( array_merge( $unknown, $processor->unknown() ) ) );
 
-		return $this->wrap( $body, $this->resolved_subject, $preheader, $title );
+		return $this->wrap( $body, $this->resolved_subject, $preheader, $title, $subtitle );
 	}
 
 	/**
@@ -68,13 +92,21 @@ trait Rendering {
 	 */
 	public function preview(): string {
 		$processor = new Processor( $this->groups );
+		$words     = static fn( string $text ): string => wp_specialchars_decode( wp_strip_all_tags( $processor->preview( $text ) ), ENT_QUOTES );
 
-		return $this->wrap(
-			$processor->preview( $this->content ),
-			self::one_line( $processor->preview( $this->subject ) ),
-			self::one_line( wp_strip_all_tags( $processor->preview( $this->preheader ) ) ),
-			$this->titled( static fn( string $text ): string => wp_specialchars_decode( wp_strip_all_tags( $processor->preview( $text ) ), ENT_QUOTES ) )
-		);
+		Palette::begin( Templates::resolve( $this->template ), $this->context );
+
+		try {
+			return $this->wrap(
+				$processor->preview( $this->content ),
+				self::one_line( $processor->preview( $this->subject ) ),
+				self::one_line( wp_strip_all_tags( $processor->preview( $this->preheader ) ) ),
+				$this->titled( $words ),
+				$this->titled( $words, 'subtitle' )
+			);
+		} finally {
+			Palette::end();
+		}
 	}
 
 	/**
@@ -85,12 +117,15 @@ trait Rendering {
 	 * a record -- `Order {A1B2}` -- and braces that are not a tag stay as
 	 * they were written.
 	 *
+	 * The line under the heading is filled in the same way.
+	 *
 	 * @param callable $fill Given one tag, `{name}`, returns its value.
+	 * @param string   $part `title`, or `subtitle`.
 	 *
 	 * @return string|null
 	 */
-	private function titled( callable $fill ): ?string {
-		$title = $this->context['title'] ?? null;
+	private function titled( callable $fill, string $part = 'title' ): ?string {
+		$title = $this->context[ $part ] ?? null;
 
 		if ( ! is_string( $title ) || ! preg_match_all( '/\{([a-z0-9_]+)\}/i', $title, $found ) ) {
 			return is_string( $title ) ? $title : null;
@@ -116,10 +151,11 @@ trait Rendering {
 	 * @param string      $preheader The inbox line, with its tags filled in.
 	 * @param string|null $title     The heading, with its tags filled in;
 	 *                               null for the subject.
+	 * @param string|null $subtitle  The line under it, with its tags filled in.
 	 *
 	 * @return string
 	 */
-	private function wrap( string $body, string $subject, string $preheader = '', ?string $title = null ): string {
+	private function wrap( string $body, string $subject, string $preheader = '', ?string $title = null, ?string $subtitle = null ): string {
 		$shell = Templates::get( $this->template );
 
 		$replacements = array_merge(
@@ -133,6 +169,7 @@ trait Rendering {
 			],
 			$this->context,
 			null === $title ? [] : [ 'title' => $title ],
+			null === $subtitle ? [] : [ 'subtitle' => $subtitle ],
 			[ 'content' => $body ]
 		);
 
@@ -162,7 +199,29 @@ trait Rendering {
 			}
 		}
 
-		return self::document( strtr( $shell, $filled ), $preheader );
+		return self::document( strtr( self::optional( $shell, $replacements ), $filled ), $preheader );
+	}
+
+	/**
+	 * Take out the parts of a design that have nothing to show.
+	 *
+	 * A design marks a part that is only there for one value with
+	 * `<!--if:subtitle-->` ... `<!--/if:subtitle-->`; with that value
+	 * empty the part goes, so an email with no line under its heading has
+	 * no empty paragraph there, and no logo leaves no gap. The markers
+	 * themselves go either way.
+	 *
+	 * @param string               $shell        The design.
+	 * @param array<string, mixed> $replacements What it is filled with.
+	 *
+	 * @return string
+	 */
+	private static function optional( string $shell, array $replacements ): string {
+		return (string) preg_replace_callback(
+			'/<!--if:([a-z0-9_]+)-->(.*?)<!--\/if:\1-->/s',
+			static fn( array $part ): string => '' === trim( (string) ( $replacements[ $part[1] ] ?? '' ) ) ? '' : $part[2],
+			$shell
+		);
 	}
 
 	/**
@@ -238,11 +297,30 @@ trait Rendering {
 		$replacements['color_on_primary'] = Color::hex( $given['color_on_primary'] ?? '', $light ? '#111111' : '#ffffff' );
 		$replacements['color_link']       = Color::hex( $given['color_link'] ?? '', $light ? '#1d2327' : $primary );
 
+		// The colour at an eighth on white, for a design's tinted band.
+		$replacements['color_tint'] = self::tint( $primary, 0.12 );
+
 		$align = (string) ( $given['header_align'] ?? '' );
 
 		$replacements['header_align'] = in_array( $align, [ 'left', 'center', 'right' ], true ) ? $align : 'center';
 
 		return $replacements;
+	}
+
+	/**
+	 * A colour laid thinly over white, as a hex colour: what a tint of it
+	 * looks like, in a client that cannot draw a colour see-through.
+	 *
+	 * @param string $hex    The colour.
+	 * @param float  $amount How much of it, 0 to 1.
+	 *
+	 * @return string
+	 */
+	private static function tint( string $hex, float $amount ): string {
+		$rgb = Color::rgb( $hex ) ?? [ 34, 113, 177 ];
+		$mix = array_map( static fn( $part ): int => (int) round( 255 - ( 255 - (int) $part ) * $amount ), array_values( $rgb ) );
+
+		return sprintf( '#%02x%02x%02x', $mix[0], $mix[1], $mix[2] );
 	}
 
 	/**

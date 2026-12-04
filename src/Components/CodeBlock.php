@@ -15,68 +15,60 @@ namespace SugarCommerce\Emails\Components;
 use SugarCommerce\Emails\Abstracts\Component;
 
 /**
- * Code Block Component
+ * Something to copy: a licence key, an access code.
  *
- * Display code or license keys.
- *
- * @since 1.0.0
+ * What it is for above it, in quieter words; the code in a box in a fixed
+ * width, which a tap or a double-click selects whole (`user-select: all`,
+ * where the mail client allows it); and a line under it, such as what else
+ * the key works for. A long key breaks inside the box rather than pushing
+ * the email wider than a phone.
  */
 class CodeBlock extends Component {
 
 	/**
-	 * Render code block component
+	 * Draw it.
 	 *
-	 * @param array $args       {
+	 * @param array<string, mixed> $args {
+	 *     @type string $code       What to copy. Nothing is drawn without it.
+	 *     @type string $label      What it is for, above it.
+	 *     @type string $caption    A line under it.
+	 *     @type string $background The box's colour in place of the design's.
+	 *     @type string $color      The code's colour in place of the design's.
+	 *     @type bool   $inline     Drawn without the space round it, inside
+	 *                              something else.
+	 * }
 	 *
-	 * @type string $code       Code to display (required)
-	 * @type string $label      Optional label above code
-	 * @type string $background Background color
-	 * @type string $color      Text color
-	 *                          }
-	 *
-	 * @return string Code block HTML
-	 * @since 1.0.0
+	 * @return string
 	 */
 	#[\Override]
 	public static function render( array $args = [] ): string {
-		$code       = $args['code'] ?? '';
-		$label      = $args['label'] ?? '';
-		$background = $args['background'] ?? '#f3f4f6';
-		$color      = $args['color'] ?? '#111';
+		$code = trim( (string) ( $args['code'] ?? '' ) );
 
-		if ( empty( $code ) ) {
+		if ( '' === $code ) {
 			return '';
 		}
 
-		$html = '<div class="component component-code-block" style="margin: 20px 0; text-align: center;">';
+		$label   = trim( (string) ( $args['label'] ?? '' ) );
+		$caption = trim( (string) ( $args['caption'] ?? '' ) );
+		$back    = esc_attr( (string) ( $args['background'] ?? '' ) ) ?: self::color( 'code_bg' );
+		$color   = esc_attr( (string) ( $args['color'] ?? '' ) ) ?: self::color( 'code_text' );
+		$quiet   = 'margin: %1$s; font-size: 13px; line-height: 1.4; color: ' . self::color( 'muted' ) . ';';
 
-		if ( ! empty( $label ) ) {
-			$html .= sprintf(
-				'<div class="code-label" style="font-size: 14px; color: #6b7280; margin-bottom: 8px;">%s</div>',
-				esc_html( $label )
-			);
-		}
-
-		$html .= sprintf(
-			'<div class="code-content" style="background: %s; padding: 16px 24px; border-radius: 8px; display: inline-block; font-family: monospace; font-size: 18px; font-weight: 600; letter-spacing: 1px; color: %s; border: 2px dashed #d1d5db;">%s</div>',
-			esc_attr( $background ),
-			esc_attr( $color ),
-			esc_html( $code )
+		return sprintf(
+			'<div class="component component-code-block" style="margin: %1$s;">%2$s<div class="code-content sce-code" style="background: %3$s; color: %4$s; border: 1px solid %5$s; border-radius: 8px; padding: 12px 14px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, \'Courier New\', monospace; font-size: 15px; line-height: 1.4; letter-spacing: 0.5px; word-break: break-all; -webkit-user-select: all; user-select: all;">%6$s</div>%7$s</div>',
+			empty( $args['inline'] ) ? '20px 0' : '0',
+			'' === $label ? '' : '<p class="code-label sce-muted" style="' . sprintf( $quiet, '0 0 6px' ) . '">' . esc_html( $label ) . '</p>',
+			$back,
+			$color,
+			self::color( 'line' ),
+			esc_html( $code ),
+			'' === $caption ? '' : '<p class="code-caption sce-muted" style="' . sprintf( $quiet, '6px 0 0' ) . '">' . esc_html( $caption ) . '</p>'
 		);
-
-		$html .= '</div>';
-
-		return $html;
 	}
-
 
 	/**
 	 * What a tag's callback is understood to be giving when it returns a
-	 * string rather than an array.
-	 *
-	 * Declared here rather than in a table somewhere else: this class is the
-	 * only thing that knows, and a table of these elsewhere is one more place
-	 * to add a component and forget it.
+	 * string rather than an array: the code.
 	 *
 	 * @return string
 	 */

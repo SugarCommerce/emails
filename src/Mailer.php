@@ -137,6 +137,10 @@ final class Mailer {
 		// it. `{year}` and `{site_name}` when left out.
 		'fill_footer'     => null,
 
+		// Links above the footer, for one email: given its id, returns
+		// `[ 'words' => 'url' ]`. See Look::settings().
+		'footer_links'    => null,
+
 		// Where each email's panel goes on the settings screen.
 		'panel'           => [
 			'tab'     => 'emails',

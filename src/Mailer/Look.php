@@ -321,8 +321,48 @@ final class Look {
 				// Text, a line to a line. What a site types here is not
 				// markup and is not treated as any.
 				'footer'        => implode( '<br />', array_map( 'esc_html', $lines ) ),
+
+				// The plugin's own links above it -- a way back to the
+				// buyer's account, where to write for help -- for this
+				// email (`footer_links`).
+				'footer_links'  => $this->links( $id ),
 			],
 		];
+	}
+
+	/**
+	 * The links a plugin puts in the footer of one email, drawn.
+	 *
+	 * Given by the mailer's `footer_links`, a callable handed the email's
+	 * id that returns `[ 'words' => 'url' ]` -- `mailto:` and `https:`
+	 * both -- or nothing for an email that should have none, such as one to
+	 * the site itself.
+	 *
+	 * @param string $id The email; empty for the look on its own.
+	 *
+	 * @return string Markup; empty for none.
+	 */
+	private function links( string $id ): string {
+		$given = $this->mailer->config( 'footer_links' );
+		$links = is_callable( $given ) ? (array) $given( $id ) : [];
+		$drawn = [];
+
+		foreach ( $links as $words => $url ) {
+			$words = trim( (string) $words );
+			$url   = trim( (string) $url );
+
+			if ( '' === $words || '' === $url ) {
+				continue;
+			}
+
+			$drawn[] = sprintf(
+				'<a href="%1$s" class="sce-footer-link" style="color: inherit; font-weight: 600; text-decoration: none;">%2$s</a>',
+				esc_url( $url, [ 'https', 'http', 'mailto' ] ),
+				esc_html( $words )
+			);
+		}
+
+		return implode( '<br />', $drawn );
 	}
 
 	/**

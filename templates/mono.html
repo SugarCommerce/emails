@@ -1,5 +1,5 @@
-<!-- Template: Mono -->
-<!-- Description: Ultra-minimal black and white design with clean typography -->
+<!-- Template: Black and white -->
+<!-- Description: A black heading and nothing else -->
 <!-- Supports: logo, title, subtitle, content, footer, colors -->
 
 <!DOCTYPE html>
@@ -7,6 +7,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="x-apple-disable-message-reformatting">
+    <meta name="format-detection" content="telephone=no, date=no, address=no, email=no, url=no">
+    <meta name="color-scheme" content="light dark">
+    <meta name="supported-color-schemes" content="light dark">
     <title>{subject}</title>
     <!--[if mso]>
     <noscript>
@@ -16,229 +21,75 @@
             </o:OfficeDocumentSettings>
         </xml>
     </noscript>
+    <style>td, th, div, p, a, h1, h2, h3 { font-family: Arial, sans-serif !important; }</style>
     <![endif]-->
     <style>
-        /* Reset and Base */
-        body, table, td, a {
-            -webkit-text-size-adjust: 100%;
-            -ms-text-size-adjust: 100%;
+        :root { color-scheme: light dark; supported-color-schemes: light dark; }
+        body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+        table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+        img { -ms-interpolation-mode: bicubic; border: 0; outline: none; text-decoration: none; }
+        a { text-decoration: none; }
+        .sce-content p { margin: 0 0 16px; }
+        .sce-content h2, .sce-content h3 { margin: 28px 0 12px; line-height: 1.3; }
+        /* Links in the body: the design's link colour, bold rather than
+           underlined. */
+        .sce-content a { color: #000000; font-weight: 600; }
+        @media only screen and (max-width: 620px) {
+            .sce-container { width: 100% !important; }
+            .sce-outer { padding: 16px 8px !important; }
+            .sce-pad { padding: 28px 22px !important; }
+            .sce-head { padding: 32px 22px !important; }
+            .sce-title { font-size: 24px !important; }
         }
-
-        table, td {
-            mso-table-lspace: 0pt;
-            mso-table-rspace: 0pt;
-        }
-
-        img {
-            -ms-interpolation-mode: bicubic;
-            border: 0;
-            outline: none;
-            text-decoration: none;
-        }
-
-        /* Mono Theme */
-        .mono-email {
-            background: #ffffff !important;
-        }
-
-        .mono-email .email-card {
-            background: #ffffff !important;
-            border: 1px solid #000000 !important;
-        }
-
-        .mono-email .email-header {
-            background: #000000 !important;
-            color: #ffffff !important;
-        }
-
-        .mono-email .email-content {
-            background: #ffffff !important;
-            color: #000000 !important;
-        }
-
-        /* Text */
-        .mono-email .email-content h2 {
-            color: #000000 !important;
-            border-bottom: 2px solid #000000 !important;
-            padding-bottom: 8px !important;
-            margin-bottom: 16px !important;
-        }
-
-        .mono-email .email-content h3 {
-            color: #000000 !important;
-            font-weight: 700 !important;
-        }
-
-        .mono-email .email-content p {
-            color: #333333 !important;
-        }
-
-        /* Components */
-        .mono-email .component-button {
-            background: #000000 !important;
-            color: #ffffff !important;
-            border: none !important;
-        }
-
-        .mono-email .button-secondary {
-            background: #ffffff !important;
-            color: #000000 !important;
-            border: 2px solid #000000 !important;
-        }
-
-        .mono-email .component-alert {
-            background: #f8f8f8 !important;
-            border-left: 4px solid #000000 !important;
-            color: #000000 !important;
-        }
-
-        .mono-email .code-content {
-            background: #000000 !important;
-            color: #ffffff !important;
-            font-family: monospace !important;
-        }
-
-        .mono-email .stat-cell {
-            border: 1px solid #e0e0e0 !important;
-            background: #ffffff !important;
-        }
-
-        .mono-email .stat-value {
-            color: #000000 !important;
-        }
-
-        .mono-email .stat-label {
-            color: #666666 !important;
-        }
-
-        .mono-email .subscription-status-badge {
-            background: #000000 !important;
-        }
-
-        .mono-email .feature-check {
-            color: #000000 !important;
-        }
-
-        .mono-email .component-reward-balance {
-            background: #f9fafb !important;
-            border-radius: 6px;
-            color: #000000 !important;
-        }
-
-        .mono-email .reward-expiry-warning {
-            background: rgb(255 255 255) !important;
-        }
-
-        .mono-email .reward-tier {
-            border-top-color: #000000 !important;
-        }
-
-        .mono-email .tracker-status {
-            border-left-color: #000000 !important;
-        }
-
-        .mono-email .component-testimonial {
-            border-left-color: #000000 !important;
-        }
-
-        /* Tables */
-        .mono-email .order-header th {
-            color: #000000 !important;
-            border-bottom: 2px solid #000000 !important;
-        }
-
-        .mono-email .order-item-row {
-            border-bottom: 1px solid #e0e0e0 !important;
-        }
-
-        .mono-email .order-total-row {
-            border-top: 2px solid #000000 !important;
-        }
-
-        .mono-email .order-total-value {
-            color: #000000 !important;
-        }
-
-        /* Products */
-        .mono-email .product-item {
-            border: 1px solid #e0e0e0 !important;
-            background: #ffffff !important;
-        }
-
-        .mono-email .product-price {
-            color: #000000 !important;
-        }
-
-        .mono-email .step-indicator {
-            background: #000000 !important;
-        }
-
-        /* Footer */
-        .mono-email .email-footer {
-            color: #666666 !important;
-            border-top: 1px solid #e0e0e0 !important;
-        }
-
-        .mono-email .email-footer a {
-            color: #000000 !important;
-        }
-
-        @media only screen and (max-width: 600px) {
-            .email-container {
-                width: 100% !important;
-            }
-
-            .email-content {
-                padding: 24px !important;
-            }
-        }
-        /* Black and white means the links too. Their underline marks them. */
-        .email-content a {
-            color: #000000;
+        /* A mail client in dark mode (Apple Mail, Outlook for Mac, iOS):
+           the card dark, its words light, the shop's colour kept. */
+        @media (prefers-color-scheme: dark) {
+            .sce-body { background: #0f0f10 !important; }
+            .sce-card, .sce-button-outline { background: #1a1a1a !important; }
+            .sce-band-soft { background: #222222 !important; }
+            .sce-heading, .sce-heading a { color: #f3f4f6 !important; }
+            .sce-text { color: #e5e5e5 !important; }
+            .sce-muted, .sce-footer { color: #a1a1aa !important; }
+            .sce-line, .sce-card { border-color: #333333 !important; }
+            .sce-button-outline { border-color: #3f3f46 !important; }
+            .sce-surface { background: #232323 !important; }
+            .sce-code { background: #262626 !important; color: #f3f4f6 !important; border-color: #333333 !important; }
+            .sce-content a:not(.component-button) { color: #9ec5fe !important; }
         }
     </style>
 </head>
-<body class="mono-email"
-      style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; background: #ffffff;">
-<div class="email-wrapper" style="padding: 40px 20px;">
-    <table role="presentation" width="600" cellpadding="0" cellspacing="0" align="center" class="email-container"
-           style="margin: 0 auto; width: 100%; max-width: 600px;">
-        <tr>
-            <td class="email-card">
-                <!-- Header -->
-                <table width="100%" cellpadding="0" cellspacing="0">
-                    <tr>
-                        <td class="email-header" style="padding: 48px 40px; text-align: center;">
-                            {logo}
-                            <h1 style="margin: 20px 0 12px; color: white; font-size: 32px; font-weight: 700;">
-                                {title}</h1>
-                            <p style="margin: 0; color: rgba(255,255,255,0.9); font-size: 16px;">
-                                {subtitle}</p>
-                        </td>
-                    </tr>
-                </table>
-
-                <!-- Content -->
-                <table width="100%" cellpadding="0" cellspacing="0">
-                    <tr>
-                        <td class="email-content" style="padding: 40px; font-size: 16px; line-height: 1.6;">
-                            {content}
-                        </td>
-                    </tr>
-                </table>
-            </td>
-        </tr>
-    </table>
-
-    <!-- Footer -->
-    <table role="presentation" width="600" cellpadding="0" cellspacing="0" align="center" class="email-container"
-           style="margin: 0 auto; width: 100%; max-width: 600px;">
-        <tr>
-            <td class="email-footer" style="padding: 30px 20px; text-align: center; font-size: 13px;">
-                {footer}
-            </td>
-        </tr>
-    </table>
+<body class="sce-body" style="margin: 0; padding: 0; width: 100%; word-spacing: normal; background: #ffffff;">
+<div role="article" aria-roledescription="email" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+<table role="presentation" class="sce-body" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="width: 100%; background: #ffffff;">
+    <tr>
+        <td class="sce-outer" align="center" style="padding: 40px 16px;">
+            <!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+            <table role="presentation" class="sce-container sce-card" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="width: 100%; max-width: 600px; margin: 0 auto; background: #ffffff; border: 1px solid #000000; border-collapse: separate;">
+                <tr>
+                    <td class="sce-head" align="center" bgcolor="#000000" style="padding: 40px 40px 36px; text-align: center; background: #000000;">
+                        <!--if:logo--><div style="margin: 0 0 20px;">{logo}</div><!--/if:logo-->
+                        <h1 class="sce-title" style="margin: 0; font-size: 30px; line-height: 1.25; font-weight: 700; color: #ffffff;">{title}</h1>
+                        <!--if:subtitle--><p style="margin: 10px 0 0; font-size: 16px; line-height: 1.5; color: #d4d4d4;">{subtitle}</p><!--/if:subtitle-->
+                    </td>
+                </tr>
+                <tr>
+                    <td class="sce-pad sce-content sce-text" style="padding: 36px 40px 40px; color: #111111; font-size: 16px; line-height: 1.6; background: #ffffff;">
+                        {content}
+                    </td>
+                </tr>
+            </table>
+            <table role="presentation" class="sce-container" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; max-width: 600px; margin: 0 auto;">
+                <tr>
+                    <td class="sce-footer" align="center" style="padding: 24px 20px 8px; text-align: center; font-size: 13px; line-height: 1.6; color: #555555;">
+                        <!--if:footer_links--><p style="margin: 0 0 12px;">{footer_links}</p><!--/if:footer_links-->
+                        <!--if:footer--><p style="margin: 0;">{footer}</p><!--/if:footer-->
+                    </td>
+                </tr>
+            </table>
+            <!--[if mso]></td></tr></table><![endif]-->
+        </td>
+    </tr>
+</table>
 </div>
 </body>
 </html>

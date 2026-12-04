@@ -57,7 +57,7 @@ class Table extends Component {
 			$table_classes .= ' table-bordered';
 		}
 
-		$html = sprintf( '<table class="%s" style="width: 100%%; border-collapse: collapse; margin: 24px 0;">', esc_attr( $table_classes ) );
+		$html = sprintf( '<table role="presentation" class="%s" width="100%%" style="width: 100%%; border-collapse: collapse; margin: 24px 0;">', esc_attr( $table_classes ) );
 
 		$row_index = 0;
 		foreach ( $data as $row ) {
@@ -68,7 +68,7 @@ class Table extends Component {
 			$row_bg = '';
 
 			if ( $striped && ! $is_header && $row_index % 2 === 0 ) {
-				$row_bg = 'background: #f9fafb;';
+				$row_bg = 'background: ' . self::color( 'surface' ) . ';';
 				$row_classes .= ' row-striped';
 			}
 
@@ -93,20 +93,20 @@ class Table extends Component {
 				// Borders
 				if ( $bordered ) {
 					if ( $is_header ) {
-						$style .= ' border-bottom: 2px solid #e5e7eb;';
+						$style .= ' border-bottom: 2px solid ' . self::color( 'line' ) . ';';
 					} else {
-						$style .= ' border-bottom: 1px solid #f3f4f6;';
+						$style .= ' border-bottom: 1px solid ' . self::color( 'line' ) . ';';
 					}
 				}
 
 				// Header specific styles
 				if ( $is_header ) {
-					$style .= ' font-weight: 600; color: #374151;';
+					$style .= ' font-weight: 600; color: ' . self::color( 'heading' ) . ';';
 					if ( $striped ) {
-						$style .= ' background: #f3f4f6;';
+						$style .= ' background: ' . self::color( 'surface' ) . ';';
 					}
 				} else {
-					$style .= ' color: #111827;';
+					$style .= ' color: ' . self::color( 'text' ) . ';';
 				}
 
 				$html .= sprintf(

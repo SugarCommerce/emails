@@ -51,13 +51,19 @@ final class ComponentsTest extends TestCase {
 
 		$this->assertStringContainsString( 'Pro &lt;b&gt;licence&lt;/b&gt;', $html );
 
-		// The names the dark and soft designs colour the table by.
-		foreach ( [ 'order-header', 'order-item-row', 'order-item-name', 'order-tax-row', 'order-label', 'order-value order-discount', 'order-total-row', 'order-total-value' ] as $class ) {
-			$this->assertStringContainsString( 'class="' . $class . '"', $html );
+		// The names a design or a theme's copy colours it by.
+		foreach ( [ 'order-item-row', 'order-item-name', 'order-tax-row', 'order-label', 'order-value order-discount', 'order-total-row', 'order-total-value' ] as $class ) {
+			$this->assertStringContainsString( $class, $html );
 		}
+
+		// Hairline rows, not a grid: no header row, and the quantity said
+		// under the name only where it is more than one.
+		$this->assertStringNotContainsString( '<th', $html );
+		$this->assertStringContainsString( '>Qty 2<', $html );
+		$this->assertSame( 1, substr_count( $html, 'Qty ' ) );
 		$this->assertStringContainsString( '>eur:3000<', $html );
 		$this->assertStringContainsString( '>eur:3499<', $html );
-		$this->assertStringContainsString( '>-eur:500<', $html );
+		$this->assertStringContainsString( '>−eur:500<', $html );
 
 		// 3499 - 500 + 100.
 		$this->assertMatchesRegularExpression( '/Total<\/td><td[^>]*>eur:3099</', $html );
@@ -79,12 +85,12 @@ final class ComponentsTest extends TestCase {
 	public function test_order_items_words_can_be_replaced(): void {
 		$html = OrderItems::render(
 			[
-				'items'  => [ [ 'name' => 'Paket', 'price' => 100 ] ],
-				'labels' => [ 'item' => 'Artikel', 'total' => 'Gesamt', 'subtotal' => 'Zwischensumme' ],
+				'items'  => [ [ 'name' => 'Paket', 'price' => 100, 'quantity' => 3 ] ],
+				'labels' => [ 'quantity' => '%d Stück', 'total' => 'Gesamt', 'subtotal' => 'Zwischensumme' ],
 			]
 		);
 
-		$this->assertStringContainsString( '>Artikel</th>', $html );
+		$this->assertStringContainsString( '>3 Stück<', $html );
 		$this->assertStringContainsString( '>Zwischensumme</td>', $html );
 		$this->assertStringContainsString( '>Gesamt</td>', $html );
 		$this->assertStringNotContainsString( '>Item<', $html );
