@@ -84,7 +84,9 @@ class DownloadsList extends Component {
 	 * @return string
 	 */
 	private static function card( array $product, array $labels ): string {
-		$body = self::contents( $product, $labels );
+		// Its own files and notes, then what a bundle includes, then the
+		// keys: a key is read once the files are in hand.
+		$body = self::contents( array_diff_key( $product, [ 'keys' => true ] ), $labels );
 
 		foreach ( (array) ( $product['groups'] ?? [] ) as $group ) {
 			if ( ! is_array( $group ) ) {
@@ -108,6 +110,8 @@ class DownloadsList extends Component {
 				'' === $inside ? '' : '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">' . $inside . '</table>'
 			);
 		}
+
+		$body .= self::contents( [ 'keys' => (array) ( $product['keys'] ?? [] ) ], $labels );
 
 		return sprintf(
 			'<table role="presentation" class="download-item sce-card sce-line" width="100%%" cellpadding="0" cellspacing="0" border="0" style="width: 100%%; margin: 0 0 16px; border: 1px solid %1$s; border-radius: 12px; border-collapse: separate; background: %2$s;"><tr><td style="padding: 20px;"><table role="presentation" width="100%%" cellpadding="0" cellspacing="0" border="0">%3$s%4$s</table></td></tr></table>',
