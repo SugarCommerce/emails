@@ -275,6 +275,13 @@
 	);
 
 	schemes.forEach( function ( button ) {
+		// Said here: the settings screen keeps what a field prints to a
+		// post's markup, which has no aria-pressed.
+		button.setAttribute(
+			'aria-pressed',
+			button.dataset.scheme === scheme ? 'true' : 'false'
+		);
+
 		button.addEventListener( 'click', function () {
 			scheme = button.dataset.scheme || 'light';
 
