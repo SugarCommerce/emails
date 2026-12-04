@@ -370,7 +370,9 @@ final class Panels {
 				'type'        => 'text',
 				'label'       => $this->mailer->label( 'heading' ),
 				'class'       => 'large-text',
-				'placeholder' => $this->mailer->label( 'heading_empty' ),
+				// What an empty box sends: the email's own heading, or
+				// the subject.
+				'placeholder' => '' !== trim( (string) ( $email['heading'] ?? '' ) ) ? (string) $email['heading'] : $this->mailer->label( 'heading_empty' ),
 				'tooltip'     => $this->mailer->label( 'heading_tip' ),
 			],
 			'body'    => [

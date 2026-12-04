@@ -872,6 +872,12 @@ final class MailerTest extends TestCase {
 		$this->assertMatchesRegularExpression( '/<p[^>]*>Order #A-5<\/p>/', $html );
 		$this->assertStringNotContainsString( '<!--if:', $html );
 
+		// Its panel's heading box shows what an empty box sends.
+		$fields = $mailer->fields();
+
+		$this->assertSame( 'Your downloads are ready', $fields['email_receipt']['fields']['heading']['placeholder'] );
+		$this->assertSame( 'The same as the subject', $fields['email_plain']['fields']['heading']['placeholder'] );
+
 		$mailer->send( 'plain', 5 );
 		$html = (string) $this->last_mail()['message'];
 
