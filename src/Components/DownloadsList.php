@@ -38,7 +38,7 @@ class DownloadsList extends Component {
 	 *         `name`, `url`, `type` such as ZIP, `size` such as 1.2 GB, and
 	 *         `label` for the button in place of "Download"), `limits`
 	 *         (a line under the files), `message` (said in place of files,
-	 *         such as why there are none), `notes` (each `title`, `text`,
+	 *         such as why there are none), `notes` (each `title`, `text`, `html`,
 	 *         `url`, `link` (its words), `code`), `keys` (each `code`,
 	 *         `label`, `caption`) and `groups` (what a bundle includes,
 	 *         each a product of the same shape without groups of its own).
@@ -259,7 +259,7 @@ class DownloadsList extends Component {
 	/**
 	 * A note the product gives: words, a link, a code to type in.
 	 *
-	 * @param array<string, mixed>  $note   `title`, `text`, `url`, `link`, `code`.
+	 * @param array<string, mixed>  $note   `title`, `text`, `html` (markup), `url`, `link`, `code`.
 	 * @param array<string, string> $labels The words.
 	 *
 	 * @return string
@@ -269,8 +269,9 @@ class DownloadsList extends Component {
 		$text  = trim( (string) ( $note['text'] ?? '' ) );
 		$url   = trim( (string) ( $note['url'] ?? '' ) );
 		$code  = trim( (string) ( $note['code'] ?? '' ) );
+		$mark  = trim( (string) ( $note['html'] ?? '' ) );
 
-		if ( '' === $title && '' === $text && '' === $url && '' === $code ) {
+		if ( '' === $title && '' === $text && '' === $url && '' === $code && '' === $mark ) {
 			return '';
 		}
 
@@ -282,6 +283,11 @@ class DownloadsList extends Component {
 
 		if ( '' !== $text ) {
 			$html .= sprintf( '<p class="sce-text" style="margin: 0 0 6px; font-size: 14px; line-height: 1.5; color: %1$s;">%2$s</p>', self::color( 'text' ), nl2br( esc_html( $text ) ) );
+		}
+
+		// A plugin's own markup, kept to what a post may hold.
+		if ( '' !== $mark ) {
+			$html .= sprintf( '<div class="sce-text" style="margin: 0 0 6px; font-size: 14px; line-height: 1.5; color: %1$s;">%2$s</div>', self::color( 'text' ), wp_kses_post( $mark ) );
 		}
 
 		if ( '' !== $url ) {

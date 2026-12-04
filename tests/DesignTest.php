@@ -148,6 +148,7 @@ final class DesignTest extends TestCase {
 						],
 						'notes'  => [
 							[
+								'html'  => '<a href="https://discord.example/x">Join</a><script>x</script>',
 								'title' => 'Splice',
 								'url'   => 'https://example.org/l/1',
 								'code'  => 'SPLICE-42',
@@ -182,6 +183,8 @@ final class DesignTest extends TestCase {
 		$this->assertStringContainsString( '5 downloads, until 3 January', $html );
 		$this->assertStringContainsString( 'src="https://example.org/cover.jpg"', $html );
 		$this->assertStringContainsString( '>SPLICE-42</div>', $html );
+		$this->assertStringContainsString( '<a href="https://discord.example/x">Join</a>', $html );
+		$this->assertStringNotContainsString( '<script>', $html );
 		$this->assertStringContainsString( '>ABCD-1234</div>', $html );
 		$this->assertStringContainsString( 'Works with: Outrun', $html );
 		$this->assertStringContainsString( '>Expired</span>', $html );
