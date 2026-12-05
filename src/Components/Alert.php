@@ -13,28 +13,32 @@ declare( strict_types=1 );
 namespace SugarCommerce\Emails\Components;
 
 use SugarCommerce\Emails\Abstracts\Component;
-use SugarCommerce\Text\Display\Color;
 
 /**
  * Alert Component
  *
- * Fixed-style alert boxes with semantic types.
+ * A soft box in one of the design's tones, its words in that tone's
+ * colour: `info`, `success`, `warning` or `error`. The colours are the
+ * design's (Render\Palette), so the dark design's alert is a dark box with
+ * light words, Black and white's is grey, and a light design's goes dark
+ * with the mail client (`sce-warning`...).
  *
  * @since 1.0.0
  */
 class Alert extends Component {
 
 	/**
-	 * Alert colors by type
+	 * Each type's tone in the palette.
 	 *
 	 * @since 1.0.0
-	 * @var array
+	 * @var array<string, string>
 	 */
-	private const array COLORS = [
-		'info'    => '#3b82f6',
-		'success' => '#10b981',
-		'warning' => '#f59e0b',
-		'error'   => '#ef4444',
+	private const array TONES = [
+		'info'    => 'info',
+		'success' => 'success',
+		'warning' => 'warning',
+		'error'   => 'danger',
+		'danger'  => 'danger',
 	];
 
 	/**
@@ -53,15 +57,15 @@ class Alert extends Component {
 	#[\Override]
 	public static function render( array $args = [] ): string {
 		$message = $args['message'] ?? '';
-		$type    = $args['type'] ?? 'info';
+		$type    = (string) ( $args['type'] ?? 'info' );
 
 		if ( empty( $message ) ) {
 			return '';
 		}
 
-		$color    = self::COLORS[ $type ] ?? self::COLORS['info'];
-		$bg_color = Color::rgba( $color, 0.1 );
-		$title    = trim( (string) ( $args['title'] ?? '' ) );
+		$type  = isset( self::TONES[ $type ] ) ? $type : 'info';
+		$tone  = self::TONES[ $type ];
+		$title = trim( (string) ( $args['title'] ?? '' ) );
 
 		// A title leads the message, in bold: "Test mode. Nothing was charged."
 		if ( '' !== $title ) {
@@ -69,15 +73,14 @@ class Alert extends Component {
 		}
 
 		return sprintf(
-			'<div class="component component-alert alert-%s sce-text" style="background: %s; border-left: 4px solid %s; color: %s; padding: 16px; margin: 24px 0; border-radius: 4px; font-size: 15px; line-height: 1.5;">%s</div>',
+			'<div class="component component-alert alert-%1$s sce-%2$s" style="background: %3$s; color: %4$s; padding: 12px 16px; margin: 24px 0; border-radius: 8px; font-size: 15px; line-height: 1.5;">%5$s</div>',
 			esc_attr( $type ),
-			$bg_color,
-			$color,
-			self::color( 'text' ),
-			wp_kses_post( $message )
+			esc_attr( $tone ),
+			self::color( $tone ),
+			self::color( 'on_' . $tone ),
+			wp_kses_post( (string) $message )
 		);
 	}
-
 
 	/**
 	 * What a tag's callback is understood to be giving when it returns a

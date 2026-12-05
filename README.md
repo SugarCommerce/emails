@@ -62,8 +62,9 @@ ones. `Tags::for_editor( [ 'shop' ] )` is the list an `email_editor` field's Add
 
 ## Components
 
-Eleven, by type: `button` (`text`, `url`, `style` -- `primary`, `secondary` or `small` -- and `note`), `alert`
-(`message`, `type`, optional bold `title`), `table`, `key_value_list`, `order_items`, `downloads_list`, `code_block`,
+Twelve, by type: `button` (`text`, `url`, `style` -- `primary`, `secondary` or `small` -- and `note`), `alert`
+(`message`, `type` -- `info`, `success`, `warning` or `error` -- optional bold `title`), `table`, `key_value_list`
+(`items`, optional `title` over them and `nowrap` values), `stat`, `order_items`, `downloads_list`, `code_block`,
 `addresses`, `coupon`, `divider` and `spacer`.
 
 ```php
@@ -81,6 +82,10 @@ it. It takes integer amounts in the smallest unit (written out by your `format` 
 when installed, or as `EUR 49.99`, `JPY 1,000`, `BHD 1.000` with the currency's own decimals) or strings already
 written out, and every word in it can be replaced through `labels`.
 
+`stat` is one headline figure: a `label`, the `value` large, a chip beside it for its `change` in percent (↑ in the
+design's `success` tone, ↓ in `danger`, or the `tone` you give; `change_text` writes it out) and a quiet `note` under
+it -- "£1,510.00 the week before".
+
 `downloads_list` is a card for each product: `name`, `detail`, `image`, `files` (each a small button, "Download ·
 ZIP · 1.2 GB", or with no `url` its `label` in quiet words), `limits`, `notes` (`title`, `text`, `url`, `code`),
 `keys` and `groups` -- what a bundle includes, each with its own files. `code_block` is a key or code in a box that
@@ -91,8 +96,10 @@ two to a row ("Billed to", "From").
 drop a `<style>` block. An email says which design it is drawn in before its tags are filled in, and every component
 asks `Render\Palette` for that design's words, quiet words, hairlines, boxes and buttons -- the dark design's light
 words on its dark card, black buttons in Black and white, the email's colour elsewhere. A design a plugin brings gives
-its own through the `palette` hook. Each colour has a class too (`sce-text`, `sce-muted`, `sce-line`, `sce-surface`,
-`sce-code`...), which the light designs recolour for a mail client in dark mode.
+its own through the `palette` hook. Four tones -- `info`, `success`, `warning`, `danger`, each a soft box with
+`on_info`... for the words on it -- colour alerts and a stat's change: grey in Black and white, dark boxes with light
+words in the dark design. Each colour has a class too (`sce-text`, `sce-muted`, `sce-line`, `sce-surface`,
+`sce-code`, `sce-warning`...), which the light designs recolour for a mail client in dark mode.
 
 Add your own with the `Runtime::hook( 'components' )` filter (a class implementing `Interfaces\Component`).
 

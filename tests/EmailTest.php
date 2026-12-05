@@ -423,7 +423,7 @@ final class EmailTest extends TestCase {
 		// The set the README documents. A component taken away or added
 		// without the README saying so fails here.
 		$this->assertSame(
-			[ 'addresses', 'alert', 'button', 'code_block', 'coupon', 'divider', 'downloads_list', 'key_value_list', 'order_items', 'spacer', 'table' ],
+			[ 'addresses', 'alert', 'button', 'code_block', 'coupon', 'divider', 'downloads_list', 'key_value_list', 'order_items', 'spacer', 'stat', 'table' ],
 			$types
 		);
 

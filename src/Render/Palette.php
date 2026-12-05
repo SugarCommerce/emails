@@ -42,6 +42,11 @@ final class Palette {
 	 * `accent` and `on_accent` are filled from the email's own colour unless
 	 * the design has its own (Black and white). `link` likewise.
 	 *
+	 * The tones -- `info`, `success`, `warning`, `danger` -- are a soft box,
+	 * each with the words that go on it (`on_success`...): an alert, a
+	 * figure that went up or down. Black and white keeps them grey; the
+	 * dark design has dark boxes with light words.
+	 *
 	 * @var array<string, array<string, string>>
 	 */
 	private const array DESIGNS = [
@@ -55,6 +60,14 @@ final class Palette {
 			'surface'   => '#f9fafb',
 			'code_bg'   => '#f3f4f6',
 			'code_text' => '#111827',
+			'info'      => '#e8f1fb',
+			'on_info'   => '#0b4f8a',
+			'success'   => '#e6f4ea',
+			'on_success' => '#0a6b2d',
+			'warning'   => '#fff8e5',
+			'on_warning' => '#7a5a00',
+			'danger'    => '#fde8e8',
+			'on_danger' => '#a61b1b',
 		],
 		'soft'         => [
 			'page'      => '#fafbfc',
@@ -66,6 +79,14 @@ final class Palette {
 			'surface'   => '#f7fafc',
 			'code_bg'   => '#f7fafc',
 			'code_text' => '#2d3748',
+			'info'      => '#eef5fc',
+			'on_info'   => '#1e5a8c',
+			'success'   => '#ebf7ef',
+			'on_success' => '#17643a',
+			'warning'   => '#fff9e8',
+			'on_warning' => '#7a5a00',
+			'danger'    => '#fdecec',
+			'on_danger' => '#9b2c2c',
 		],
 		'mono'         => [
 			'page'      => '#ffffff',
@@ -77,6 +98,14 @@ final class Palette {
 			'surface'   => '#f5f5f5',
 			'code_bg'   => '#f5f5f5',
 			'code_text' => '#000000',
+			'info'      => '#f5f5f5',
+			'on_info'   => '#000000',
+			'success'   => '#f5f5f5',
+			'on_success' => '#000000',
+			'warning'   => '#f5f5f5',
+			'on_warning' => '#000000',
+			'danger'    => '#f5f5f5',
+			'on_danger' => '#000000',
 			'accent'    => '#000000',
 			'on_accent' => '#ffffff',
 			'link'      => '#000000',
@@ -91,6 +120,14 @@ final class Palette {
 			'surface'   => '#f9fafb',
 			'code_bg'   => '#f3f4f6',
 			'code_text' => '#111827',
+			'info'      => '#e8f1fb',
+			'on_info'   => '#0b4f8a',
+			'success'   => '#e6f4ea',
+			'on_success' => '#0a6b2d',
+			'warning'   => '#fff8e5',
+			'on_warning' => '#7a5a00',
+			'danger'    => '#fde8e8',
+			'on_danger' => '#a61b1b',
 		],
 		'dark'         => [
 			'page'      => '#111111',
@@ -102,6 +139,14 @@ final class Palette {
 			'surface'   => '#232323',
 			'code_bg'   => '#262626',
 			'code_text' => '#f3f4f6',
+			'info'      => '#13263b',
+			'on_info'   => '#93c5fd',
+			'success'   => '#10291a',
+			'on_success' => '#6ee7a0',
+			'warning'   => '#2e2508',
+			'on_warning' => '#fcd34d',
+			'danger'    => '#3a1515',
+			'on_danger' => '#fca5a5',
 			'link'      => '#9ec5fe',
 			'dark'      => '1',
 		],
@@ -148,7 +193,9 @@ final class Palette {
 	public static function get( string $role ): string {
 		$palette = self::current();
 
-		return (string) ( $palette[ $role ] ?? $palette['text'] );
+		// A palette a plugin gave without a role has Banner's for it: a
+		// tone fallen back to the words' colour is a box the words vanish in.
+		return (string) ( $palette[ $role ] ?? self::DESIGNS['default'][ $role ] ?? $palette['text'] );
 	}
 
 	/**
@@ -198,7 +245,9 @@ final class Palette {
 		 *
 		 * A design a plugin brings can give its own here: `page`, `card`,
 		 * `heading`, `text`, `muted`, `line`, `surface`, `code_bg`,
-		 * `code_text`, `accent`, `on_accent`, `link`, and `dark` ('1').
+		 * `code_text`, `info`, `success`, `warning`, `danger` and the
+		 * words on each (`on_info`...), `accent`, `on_accent`, `link`, and
+		 * `dark` ('1').
 		 *
 		 * @param array<string, string> $palette The colours, by role.
 		 * @param string                $design  The design.

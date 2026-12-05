@@ -50,6 +50,7 @@ final class Components {
 		\SugarCommerce\Emails\Components\KeyValueList::class,
 		\SugarCommerce\Emails\Components\OrderItems::class,
 		\SugarCommerce\Emails\Components\Spacer::class,
+		\SugarCommerce\Emails\Components\Stat::class,
 		\SugarCommerce\Emails\Components\Table::class,
 	];
 

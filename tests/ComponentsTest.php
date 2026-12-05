@@ -11,8 +11,11 @@ namespace SugarCommerce\Emails\Tests;
 
 use PHPUnit\Framework\TestCase;
 use SugarCommerce\Emails\Components\Alert;
+use SugarCommerce\Emails\Components\KeyValueList;
 use SugarCommerce\Emails\Components\OrderItems;
+use SugarCommerce\Emails\Components\Stat;
 use SugarCommerce\Emails\Render\Components;
+use SugarCommerce\Emails\Render\Palette;
 
 /**
  * The blocks an email is built from, where they changed on the move.
@@ -20,12 +23,109 @@ use SugarCommerce\Emails\Render\Components;
 final class ComponentsTest extends TestCase {
 
 	/**
-	 * An alert's background is its colour at a tenth, as it always was.
+	 * An alert is a box in its tone of the design, its words in that
+	 * tone's colour, with the class a mail client in dark mode recolours.
 	 */
-	public function test_an_alert_is_tinted_with_its_colour(): void {
-		$html = Alert::render( [ 'message' => 'Paid.', 'type' => 'success' ] );
+	public function test_an_alert_is_in_its_tone_of_the_design(): void {
+		$html = Alert::render( [
+			'message' => 'Paid.',
+			'type' => 'success',
+		] );
 
-		$this->assertStringContainsString( 'background: rgba(16, 185, 129, 0.1); border-left: 4px solid #10b981;', $html );
+		$this->assertStringContainsString( 'alert-success sce-success" style="background: #e6f4ea; color: #0a6b2d;', $html );
+
+		// An error is the danger tone, and a type nobody knows is info.
+		$this->assertStringContainsString( 'alert-error sce-danger" style="background: #fde8e8; color: #a61b1b;', Alert::render( [
+			'message' => 'No.',
+			'type' => 'error',
+		] ) );
+		$this->assertStringContainsString( 'alert-info sce-info"', Alert::render( [
+			'message' => 'Hm.',
+			'type' => '" onclick="x',
+		] ) );
+
+		// The dark design's is a dark box with light words.
+		Palette::begin( 'dark' );
+		$dark = Alert::render( [
+			'message' => 'Careful.',
+			'type' => 'warning',
+		] );
+		Palette::end();
+
+		$this->assertStringContainsString( 'background: #2e2508; color: #fcd34d;', $dark );
+	}
+
+	/**
+	 * A stat: its label, the figure large with its change in a chip, and
+	 * the quiet line under it; up in the success tone, down in danger.
+	 */
+	public function test_a_stat_is_a_figure_with_its_change(): void {
+		$up = Stat::render(
+			[
+				'label'  => 'Net <revenue>',
+				'value'  => '£1,842.50',
+				'change' => 22,
+				'note'   => '£1,510.00 the week before',
+			]
+		);
+
+		$this->assertStringContainsString( '>Net &lt;revenue&gt;</td>', $up );
+		$this->assertMatchesRegularExpression( '/font-size: 34px;[^>]*>£1,842.50 <span class="stat-change stat-change-up sce-success"[^>]*background: #e6f4ea; color: #0a6b2d;">&uarr; 22.0%<\/span>/', $up );
+		$this->assertStringContainsString( 'sce-muted" style="font-size: 14px; color: #6b7280;">£1,510.00 the week before</td>', $up );
+
+		$down = Stat::render( [
+			'value' => '£5',
+			'change' => -14.5,
+			'change_text' => '14,5 %',
+		] );
+
+		$this->assertStringContainsString( 'stat-change-down sce-danger', $down );
+		$this->assertStringContainsString( '&darr; 14,5 %</span>', $down );
+		$this->assertStringNotContainsString( 'stat-label', $down );
+		$this->assertStringNotContainsString( 'stat-note', $down );
+
+		// A rise that is bad news says so with its tone.
+		$this->assertStringContainsString( 'stat-change-up sce-danger', Stat::render( [
+			'value' => '9',
+			'change' => 3,
+			'tone' => 'danger',
+		] ) );
+
+		// No change, no chip; no figure, nothing.
+		$this->assertStringNotContainsString( 'stat-change', Stat::render( [
+			'value' => '£0.00',
+			'change' => null,
+		] ) );
+		$this->assertSame( '', Stat::render( [ 'label' => 'Net revenue' ] ) );
+		$this->assertStringContainsString( '>£9<', Components::render( 'stat', [ 'value' => '£9' ] ) );
+	}
+
+	/**
+	 * A key-value list can have a heading in its first row, and values
+	 * kept on one line.
+	 */
+	public function test_a_key_value_list_can_have_a_title_and_unbroken_values(): void {
+		$html = KeyValueList::render(
+			[
+				'title'  => 'Top <products>',
+				'items'  => [ 'Deep House Kit' => '£698.60 · 14 sold' ],
+				'nowrap' => true,
+			]
+		);
+
+		$this->assertStringContainsString( '<tr class="kv-title-row"><td colspan="2" class="kv-title sce-heading"', $html );
+		$this->assertStringContainsString( '>Top &lt;products&gt;</td></tr><tr class="kv-item">', $html );
+		$this->assertStringContainsString( 'white-space: nowrap;">£698.60 · 14 sold</td>', $html );
+
+		// Neither unless asked for, and a bare list is all pairs.
+		$plain = KeyValueList::render( [ 'items' => [ 'Orders' => '3' ] ] );
+
+		$this->assertStringNotContainsString( 'kv-title', $plain );
+		$this->assertStringNotContainsString( 'nowrap', $plain );
+		$this->assertStringContainsString( '>title</td>', KeyValueList::render( [
+			'title' => 'x',
+			'Orders' => '3',
+		] ) );
 	}
 
 	/**
@@ -33,14 +133,22 @@ final class ComponentsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		re_reset_globals();
+		Palette::reset();
 	}
 
 	public function test_order_items_sums_whole_amounts_and_writes_them_out(): void {
 		$html = OrderItems::render(
 			[
 				'items'    => [
-					[ 'name' => 'Pro <b>licence</b>', 'quantity' => 2, 'price' => 1500 ],
-					[ 'name' => 'Pack', 'price' => 499 ],
+					[
+						'name' => 'Pro <b>licence</b>',
+						'quantity' => 2,
+						'price' => 1500,
+					],
+					[
+						'name' => 'Pack',
+						'price' => 499,
+					],
 				],
 				'discount' => 500,
 				'tax'      => 100,
@@ -72,7 +180,13 @@ final class ComponentsTest extends TestCase {
 	public function test_order_items_takes_amounts_already_written_out_and_does_not_sum_them(): void {
 		$html = OrderItems::render(
 			[
-				'items' => [ [ 'name' => 'Pack', 'price' => '€4.99', 'total' => '€4.99' ] ],
+				'items' => [
+					[
+						'name' => 'Pack',
+						'price' => '€4.99',
+						'total' => '€4.99',
+					],
+				],
 				'total' => '€4.99',
 			]
 		);
@@ -85,8 +199,18 @@ final class ComponentsTest extends TestCase {
 	public function test_order_items_words_can_be_replaced(): void {
 		$html = OrderItems::render(
 			[
-				'items'  => [ [ 'name' => 'Paket', 'price' => 100, 'quantity' => 3 ] ],
-				'labels' => [ 'quantity' => '%d Stück', 'total' => 'Gesamt', 'subtotal' => 'Zwischensumme' ],
+				'items'  => [
+					[
+						'name' => 'Paket',
+						'price' => 100,
+						'quantity' => 3,
+					],
+				],
+				'labels' => [
+					'quantity' => '%d Stück',
+					'total' => 'Gesamt',
+					'subtotal' => 'Zwischensumme',
+				],
 			]
 		);
 
@@ -134,7 +258,11 @@ final class ComponentsTest extends TestCase {
 	}
 
 	public function test_an_alert_can_lead_with_a_title(): void {
-		$html = Components::render( 'alert', [ 'title' => 'Test <mode>.', 'message' => 'Nothing was charged.', 'type' => 'warning' ] );
+		$html = Components::render( 'alert', [
+			'title' => 'Test <mode>.',
+			'message' => 'Nothing was charged.',
+			'type' => 'warning',
+		] );
 
 		$this->assertStringContainsString( '<strong>Test &lt;mode&gt;.</strong> Nothing was charged.', $html );
 		$this->assertStringNotContainsString( '<strong>', Alert::render( [ 'message' => 'Plain.' ] ) );

@@ -303,6 +303,44 @@ final class DesignTest extends TestCase {
 	}
 
 	/**
+	 * Every design has the four tones, each a box with words of their own
+	 * on it; a light design darkens them for a mail client in dark mode,
+	 * and a palette a plugin gave without them falls back to Banner's,
+	 * not to the words' colour.
+	 */
+	public function test_every_design_has_the_tones(): void {
+		foreach ( [ 'default', 'soft', 'mono', 'notification', 'dark' ] as $design ) {
+			$palette = Palette::for( $design );
+
+			foreach ( [ 'info', 'success', 'warning', 'danger' ] as $tone ) {
+				$this->assertMatchesRegularExpression( '/^#[0-9a-f]{6}$/', $palette[ $tone ] ?? '', "$design $tone" );
+				$this->assertNotSame( $palette[ $tone ], $palette[ 'on_' . $tone ] ?? '', "$design $tone" );
+			}
+
+			if ( 'dark' !== $design ) {
+				$html = Email::make()->subject( 'Hi' )->content( '<p>Thanks.</p>' )->template( $design )->html();
+
+				$this->assertMatchesRegularExpression( '/\.sce-warning[ ,][^}]*background: #[0-9a-f]{6} !important; color: #[0-9a-f]{6} !important;/', $html, $design );
+			}
+		}
+
+		$this->assertSame( '#fff8e5', Palette::get( 'warning' ) );
+
+		Palette::begin( 'dark' );
+		$this->assertSame( '#10291a', Palette::get( 'success' ) );
+		Palette::end();
+
+		add_filter(
+			\SugarCommerce\Emails\Utils\Runtime::hook( 'palette' ),
+			static fn( array $palette ): array => [ 'text' => '#222222' ] + array_diff_key( $palette, [ 'warning' => 1 ] )
+		);
+		Palette::begin( 'mine' );
+		$this->assertSame( '#fff8e5', Palette::get( 'warning' ) );
+		$this->assertSame( '#222222', Palette::get( 'no_such_role' ) );
+		Palette::end();
+	}
+
+	/**
 	 * Every design is tables underneath, says which colour schemes it
 	 * supports, and is held at 600 pixels in Outlook; the light ones
 	 * recolour for a mail client in dark mode, the dark one says it is
