@@ -13,6 +13,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\Emails\Parts;
 
 use SugarCommerce\Emails\Abstracts\Component;
+use SugarCommerce\Support\Site;
 
 /**
  * Logo Component
@@ -40,7 +41,7 @@ class Logo extends Component {
 	#[\Override]
 	public static function render( array $args = [] ): string {
 		$url   = $args['url'] ?? '';
-		$alt   = $args['alt'] ?? get_bloginfo( 'name' );
+		$alt   = $args['alt'] ?? Site::name();
 		$align = $args['align'] ?? 'left';
 
 		if ( empty( $url ) ) {

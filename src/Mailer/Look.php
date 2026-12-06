@@ -17,6 +17,7 @@ use SugarCommerce\Text\Text;
 use SugarCommerce\Emails\Mailer;
 use SugarCommerce\Emails\Parts\Logo;
 use SugarCommerce\Emails\Templates;
+use SugarCommerce\Support\Site;
 
 /**
  * The design, the colour, the logo and the footer of every email.
@@ -304,7 +305,10 @@ final class Look {
 		// noted. See self::drawing().
 		$this->drawing = (string) $brand['template'];
 
+		// The logo is the business's, named as it is; a site that has not
+		// said one is its title.
 		$store = $this->mailer->store();
+		$alt   = trim( (string) $store->get( $store->key( 'business_name' ), '' ) );
 
 		return [
 			'template' => (string) $brand['template'],
@@ -313,7 +317,7 @@ final class Look {
 				'logo'          => Logo::render(
 					[
 						'url'    => (string) $brand['logo_url'],
-						'alt'    => (string) $store->get( $store->key( 'business_name' ), get_bloginfo( 'name' ) ),
+						'alt'    => '' !== $alt ? $alt : Site::name(),
 						'height' => (int) $brand['logo_height'],
 					]
 				),
@@ -591,7 +595,7 @@ final class Look {
 				$fill,
 				[
 					'{year}'      => (string) current_time( 'Y' ),
-					'{site_name}' => (string) get_bloginfo( 'name' ),
+					'{site_name}' => Site::name(),
 				]
 			)
 		);

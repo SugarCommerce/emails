@@ -16,6 +16,7 @@ use SugarCommerce\Emails\Render\Palette;
 use SugarCommerce\Emails\Render\Processor;
 use SugarCommerce\Emails\Tags;
 use SugarCommerce\Emails\Templates;
+use SugarCommerce\Support\Site;
 use SugarCommerce\Text\Display\Color;
 
 /**
@@ -330,7 +331,7 @@ trait Rendering {
 	 */
 	private static function site_context(): array {
 		return [
-			'site_name'     => (string) get_bloginfo( 'name' ),
+			'site_name'     => Site::name(),
 			'site_url'      => home_url(),
 			'admin_email'   => (string) get_option( 'admin_email' ),
 

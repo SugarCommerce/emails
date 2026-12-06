@@ -13,6 +13,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\Emails\Parts;
 
 use SugarCommerce\Emails\Abstracts\Component;
+use SugarCommerce\Support\Site;
 
 /**
  * Footer Component
@@ -82,7 +83,7 @@ class Footer extends Component {
 			// thing that looks like nobody is home.
 			$text = str_replace(
 				[ '{year}', '{site_name}' ],
-				[ (string) current_time( 'Y' ), get_bloginfo( 'name' ) ],
+				[ (string) current_time( 'Y' ), esc_html( Site::name() ) ],
 				$text
 			);
 			$html .= '<p style="margin: 0;">' . wp_kses_post( $text ) . '</p>';

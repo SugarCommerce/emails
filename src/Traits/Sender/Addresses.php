@@ -15,6 +15,7 @@ namespace SugarCommerce\Emails\Traits\Sender;
 use SugarCommerce\Emails\Email;
 use SugarCommerce\Emails\Mailer;
 use SugarCommerce\Emails\Models\Address;
+use SugarCommerce\Support\Site;
 
 /**
  * Addresses: who a registered email is from and to, and its headers.
@@ -117,7 +118,7 @@ trait Addresses {
 		$reply   = self::email_of( (string) $store->get( $store->key( 'reply_to' ), '' ) );
 
 		if ( '' === $name ) {
-			$name = wp_specialchars_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES );
+			$name = Site::name();
 		}
 
 		if ( '' === $address || ! is_email( $address ) ) {

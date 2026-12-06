@@ -774,6 +774,27 @@ final class EmailTest extends TestCase {
 	}
 
 	/**
+	 * The footer is plain text, escaped once when it is drawn: the site's
+	 * name goes in as it was typed, not as WordPress stores it.
+	 */
+	public function test_the_typed_footer_has_the_site_name_as_typed(): void {
+		$GLOBALS['re_site_name'] = 'Pat &amp; Co';
+
+		try {
+			$look   = new \ReflectionMethod( \SugarCommerce\Emails\Mailer\Look::class, 'footer' );
+			$mail   = \SugarCommerce\Emails\Mailer::register( 'entities', [ 'contexts' => [ 'order' => [] ] ] );
+			$footer = $look->invoke( $mail->look(), [
+				'footer_enabled' => true,
+				'footer' => '{site_name}',
+			] );
+		} finally {
+			unset( $GLOBALS['re_site_name'] );
+		}
+
+		$this->assertSame( 'Pat & Co', $footer );
+	}
+
+	/**
 	 * One colour is given; the words on it and the links beside it follow.
 	 *
 	 * White words on a pale header and a pale link on a white page are both

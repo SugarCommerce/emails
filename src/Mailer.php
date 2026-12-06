@@ -24,6 +24,7 @@ use SugarCommerce\Emails\Mailer\Store;
 use SugarCommerce\Emails\Traits\Mailer\Labels;
 use SugarCommerce\Emails\Traits\Mailer\Parts;
 use SugarCommerce\Emails\Traits\Mailer\Registered;
+use SugarCommerce\Support\Site;
 
 /**
  * A plugin's emails, editable by whoever runs the site.
@@ -386,8 +387,8 @@ final class Mailer {
 					[
 						'label'       => __( 'Site name', 'sugarcommerce' ),
 						'description' => __( 'The name of your website.', 'sugarcommerce' ),
-						'callback'    => static fn(): string => wp_specialchars_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES ),
-						'sample'      => static fn(): string => wp_specialchars_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES ),
+						'callback'    => static fn(): string => Site::name(),
+						'sample'      => static fn(): string => Site::name(),
 						'context'  => $context,
 						'group'    => $heading,
 					]
