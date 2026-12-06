@@ -125,15 +125,15 @@ class Stat extends Component {
 	/**
 	 * A row of quiet words: the label over the figure, the note under it.
 	 *
-	 * @param string $class The row's class.
-	 * @param string $text  The words.
+	 * @param string $css  The row's class.
+	 * @param string $text The words.
 	 *
 	 * @return string
 	 */
-	private static function quiet( string $class, string $text ): string {
+	private static function quiet( string $css, string $text ): string {
 		return sprintf(
 			'<tr><td class="%1$s sce-muted" style="font-size: 14px; color: %2$s;">%3$s</td></tr>',
-			esc_attr( $class ),
+			esc_attr( $css ),
 			self::color( 'muted' ),
 			esc_html( $text )
 		);
