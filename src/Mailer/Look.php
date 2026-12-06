@@ -420,10 +420,6 @@ final class Look {
 	 *                     to give.
 	 */
 	public static function theme_colour(): ?string {
-		if ( ! function_exists( 'wp_get_global_settings' ) ) {
-			return null;
-		}
-
 		$palette = wp_get_global_settings( [ 'color', 'palette', 'theme' ] );
 		$colours = [];
 
