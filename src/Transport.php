@@ -27,6 +27,8 @@ use SugarCommerce\Emails\Models\Result;
  * One method to send and one to be named in a log. A transport must not
  * throw for a message that was refused: that is a normal outcome, and it
  * comes back as a Result.
+ *
+ * @since 1.0.0
  */
 interface Transport {
 
@@ -36,6 +38,7 @@ interface Transport {
 	 * @param Message $message The finished email.
 	 *
 	 * @return Result
+	 * @since 1.0.0
 	 */
 	public function send( Message $message ): Result;
 
@@ -43,6 +46,7 @@ interface Transport {
 	 * A short name, for logs: `wp_mail`, `postmark`.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function name(): string;
 }

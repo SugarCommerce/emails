@@ -35,6 +35,7 @@ trait Addresses {
 	 * @param string|string[] $to One address or several.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public function to( string|array $to ): self {
 		foreach ( (array) $to as $address ) {
@@ -56,6 +57,7 @@ trait Addresses {
 	 *                      the address, if any.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public function from( string $email, string $name = '' ): self {
 		$this->from = self::named( $email, $name ) ?? $this->from;
@@ -71,6 +73,7 @@ trait Addresses {
 	 *                      the address, if any.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public function reply_to( string $email, string $name = '' ): self {
 		$this->reply = self::named( $email, $name ) ?? $this->reply;
@@ -84,6 +87,7 @@ trait Addresses {
 	 * @param string $email The address, or `Name <address>`.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public function cc( string $email ): self {
 		$email = self::email_of( $email );
@@ -101,6 +105,7 @@ trait Addresses {
 	 * @param string $email The address, or `Name <address>`.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public function bcc( string $email ): self {
 		$email = self::email_of( $email );
@@ -120,6 +125,7 @@ trait Addresses {
 	 *                      address.
 	 *
 	 * @return array{0: string, 1: string}|null Null when there is no address.
+	 * @since 1.0.0
 	 */
 	private static function named( string $email, string $name ): ?array {
 		$address = Address::try_parse( $email );
@@ -138,6 +144,7 @@ trait Addresses {
 	 * @param string $value An address, or `Name <address>`.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function email_of( string $value ): string {
 		$address = Address::try_parse( $value );

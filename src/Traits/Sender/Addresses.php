@@ -36,6 +36,7 @@ trait Addresses {
 	 * @param string $id    The email.
 	 *
 	 * @return array<int, string>
+	 * @since 1.0.0
 	 */
 	private static function listed( mixed $given, mixed $about, string $id ): array {
 		if ( is_callable( $given ) && ! is_string( $given ) ) {
@@ -55,6 +56,7 @@ trait Addresses {
 	 * @param Email $email An email that has not been sent yet.
 	 *
 	 * @return Email The same one.
+	 * @since 1.0.0
 	 */
 	public function from_site( Email $email ): Email {
 		$sender = $this->identity();
@@ -78,6 +80,7 @@ trait Addresses {
 	 * handed straight to wp_mail().
 	 *
 	 * @return array<int, string>
+	 * @since 1.0.0
 	 */
 	public function headers(): array {
 		$sender  = $this->identity();
@@ -110,6 +113,7 @@ trait Addresses {
 	 * @return array{name: string, address: string, reply_to: string}
 	 *         `reply_to` is empty when a reply should go where the email
 	 *         came from.
+	 * @since 1.0.0
 	 */
 	public function identity(): array {
 		$store   = $this->mailer->store();
@@ -157,6 +161,7 @@ trait Addresses {
 	 * @param string $value What was saved.
 	 *
 	 * @return string The address, or ''.
+	 * @since 1.0.0
 	 */
 	private static function email_of( string $value ): string {
 		return sanitize_email( Address::try_parse( $value )?->email ?? $value );
@@ -174,6 +179,7 @@ trait Addresses {
 	 * @param mixed  $about What it is about.
 	 *
 	 * @return string|string[] Empty when there is nobody.
+	 * @since 1.0.0
 	 */
 	public function recipient( string $id, mixed $about ): string|array {
 		$email = $this->mailer->registry()->get( $id ) ?? [];
@@ -207,6 +213,7 @@ trait Addresses {
 	 * panel.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function admin_email(): string {
 		$store = $this->mailer->store();

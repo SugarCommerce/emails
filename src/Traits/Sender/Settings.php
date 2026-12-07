@@ -30,6 +30,7 @@ trait Settings {
 	 * @param string $id The email.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function enabled( string $id ): bool {
 		$email = $this->mailer->registry()->get( $id );
@@ -59,6 +60,7 @@ trait Settings {
 	 * @param string $key The setting, as it was registered.
 	 *
 	 * @return mixed Null for an email or a setting nobody registered.
+	 * @since 1.0.0
 	 */
 	public function setting( string $id, string $key ): mixed {
 		$email = $this->mailer->registry()->get( $id );
@@ -94,6 +96,7 @@ trait Settings {
 	 * @param array<string, mixed> $field The field, as registered.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	public static function own_default( array $field ): mixed {
 		$default = $field['default'] ?? null;
@@ -116,6 +119,7 @@ trait Settings {
 	 *
 	 * @return array<string, mixed> `template` and `context` always; `to`,
 	 *                              `subject` and `content` when written.
+	 * @since 1.0.0
 	 */
 	public function stored( string $id ): array {
 		$email = $this->mailer->registry()->get( $id );
@@ -178,6 +182,7 @@ trait Settings {
 	 * @param string $id The email.
 	 *
 	 * @return array{subject: string, body: string}
+	 * @since 1.0.0
 	 */
 	public function wording( string $id ): array {
 		$email  = $this->mailer->registry()->get( $id ) ?? [];

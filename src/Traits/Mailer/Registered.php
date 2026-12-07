@@ -28,6 +28,7 @@ trait Registered {
 	 * @param array<string, mixed> $args See Registry::tag().
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function register_tag( string $tag, array $args ): bool {
 		return $this->registry->tag( $tag, $args );
@@ -40,6 +41,7 @@ trait Registered {
 	 * @param array<string, mixed> $args See Registry::email().
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function register_email( string $id, array $args ): bool {
 		return $this->registry->email( $id, $args );
@@ -51,6 +53,7 @@ trait Registered {
 	 * @param string $id The email.
 	 *
 	 * @return bool Whether there was one.
+	 * @since 1.0.0
 	 */
 	public function unregister_email( string $id ): bool {
 		return $this->registry->forget( $id );
@@ -64,6 +67,7 @@ trait Registered {
 	 * @param array<string, mixed> $args   `to`, `subject`, `body`.
 	 *
 	 * @return true|WP_Error
+	 * @since 1.0.0
 	 */
 	public function send( string $id, mixed $record, array $args = [] ): true|WP_Error {
 		return $this->sender->send( $id, $record, $args );
@@ -75,6 +79,7 @@ trait Registered {
 	 * @return array<string, array<string, mixed>> By name. Each has `id`,
 	 *         `label`, `description`, `context`, `recipient` (`customer`,
 	 *         `admin` or `custom`), `enabled`, `setting`, `subject`, `body`.
+	 * @since 1.0.0
 	 */
 	public function emails(): array {
 		$this->ready();
@@ -114,6 +119,7 @@ trait Registered {
 	 * @param string $context A context's name; the default one when empty.
 	 *
 	 * @return array<int, array{tag: string, placeholder: string, label: string, description: string, html: bool, group: string}>
+	 * @since 1.0.0
 	 */
 	public function tags( string $context = '' ): array {
 		$this->ready();
@@ -136,6 +142,7 @@ trait Registered {
 	 * The settings screen's panels: one for every registered email.
 	 *
 	 * @return array<string, array<string, mixed>> Fields, by setting.
+	 * @since 1.0.0
 	 */
 	public function fields(): array {
 		$this->ready();

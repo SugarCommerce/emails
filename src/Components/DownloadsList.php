@@ -26,6 +26,8 @@ use SugarCommerce\Emails\Abstracts\Component;
  *
  * Every part is optional, and a part with nothing in it is not drawn: a
  * product with only a licence key is a card with a key in it.
+ *
+ * @since 1.0.0
  */
 class DownloadsList extends Component {
 
@@ -46,6 +48,7 @@ class DownloadsList extends Component {
 	 * }
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public static function render( array $args = [] ): string {
@@ -82,6 +85,7 @@ class DownloadsList extends Component {
 	 * @param array<string, string> $labels  The words.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function card( array $product, array $labels ): string {
 		// Its own files and notes, then what a bundle includes, then the
@@ -128,6 +132,7 @@ class DownloadsList extends Component {
 	 * @param array<string, mixed> $product The product.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function head( array $product ): string {
 		$name   = trim( (string) ( $product['name'] ?? '' ) );
@@ -168,6 +173,7 @@ class DownloadsList extends Component {
 	 * @param array<string, string> $labels  The words.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function contents( array $product, array $labels ): string {
 		$rows  = '';
@@ -211,6 +217,7 @@ class DownloadsList extends Component {
 	 * @param array<string, string> $labels The words.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function file( array $file, array $labels ): string {
 		$name  = trim( (string) ( $file['name'] ?? '' ) );
@@ -263,6 +270,7 @@ class DownloadsList extends Component {
 	 * @param array<string, string> $labels The words.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function note( array $note, array $labels ): string {
 		$title = trim( (string) ( $note['title'] ?? '' ) );
@@ -326,6 +334,7 @@ class DownloadsList extends Component {
 	 * @param string $padding Room round it.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function quiet( string $words, string $padding ): string {
 		return sprintf(

@@ -14,6 +14,8 @@ namespace SugarCommerce\Emails\Interfaces;
 
 /**
  * What every email component has to be able to do.
+ *
+ * @since 1.0.0
  */
 interface Component {
 
@@ -23,6 +25,7 @@ interface Component {
 	 * @param array<string, mixed> $args What to draw.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function render( array $args = [] ): string;
 
@@ -40,6 +43,7 @@ interface Component {
 	 * component to iterate over a word.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function primary_key(): string;
 }

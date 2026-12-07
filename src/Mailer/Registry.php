@@ -31,6 +31,8 @@ use SugarCommerce\Emails\Tags;
  * own are in place is kept and added after them: built-in wording is
  * translated, which cannot be done before `init`, and a tag another plugin
  * names after a built-in one is meant to replace it, not to be replaced.
+ *
+ * @since 1.0.0
  */
 final class Registry {
 
@@ -57,9 +59,11 @@ final class Registry {
 	private array $waiting = [];
 
 	/**
-	 * Construct.
+	 * Give the registry its mailer.
 	 *
 	 * @param Mailer $mailer The mailer.
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct( private Mailer $mailer ) {}
 
@@ -67,6 +71,7 @@ final class Registry {
 	 * From here on, a registration goes straight in.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function open(): void {
 		$this->open = true;
@@ -76,6 +81,7 @@ final class Registry {
 	 * Add whatever was registered before the plugin's own were.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function flush(): void {
 		$waiting       = $this->waiting;
@@ -111,6 +117,7 @@ final class Registry {
 	 *
 	 * @return bool False when it has no name or nothing to call. True when
 	 *              it was registered, or kept to be.
+	 * @since 1.0.0
 	 */
 	public function tag( string $tag, array $args ): bool {
 		$tag = sanitize_key( trim( $tag, '{} ' ) );
@@ -165,6 +172,7 @@ final class Registry {
 	 *
 	 * @return bool False when it has no name. True when it was registered,
 	 *              or kept to be.
+	 * @since 1.0.0
 	 */
 	public function email( string $id, array $args ): bool {
 		$id = sanitize_key( $id );
@@ -189,6 +197,7 @@ final class Registry {
 	 *
 	 * @return bool Whether there was one. Before the plugin's own are in,
 	 *              true: it is taken away as it arrives.
+	 * @since 1.0.0
 	 */
 	public function forget( string $id ): bool {
 		$id = sanitize_key( $id );
@@ -230,6 +239,7 @@ final class Registry {
 	 * from an early hook -- finds it there.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	public function emails(): array {
 		$this->mailer->ready();
@@ -243,6 +253,7 @@ final class Registry {
 	 * @param string $id The email.
 	 *
 	 * @return array<string, mixed>|null
+	 * @since 1.0.0
 	 */
 	public function get( string $id ): ?array {
 		$this->mailer->ready();
@@ -259,6 +270,7 @@ final class Registry {
 	 * @param string $context What kind of email.
 	 *
 	 * @return array<int, array{tag: string, placeholder: string, label: string, description: string, html: bool, group: string}>
+	 * @since 1.0.0
 	 */
 	public function tags( string $context ): array {
 		$tags = [];
@@ -297,6 +309,7 @@ final class Registry {
 	 * @param string $body The body as it was saved.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function untouched( string $id, string $body ): bool {
 		$flat = static fn( string $text ): string => (string) preg_replace( '/\s+/', '', wpautop( $text ) );
@@ -318,6 +331,7 @@ final class Registry {
 	 * @param array<string, mixed> $args What it was registered with.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private function add_tag( string $tag, array $args ): bool {
 		$contexts = $this->mailer->contexts();
@@ -382,6 +396,7 @@ final class Registry {
 	 * @param bool  $html   Whether the tag is markup.
 	 *
 	 * @return callable|null Null for no sample, and the tag shows as itself.
+	 * @since 1.0.0
 	 */
 	private static function sample( mixed $sample, bool $html ): ?callable {
 		if ( null === $sample ) {
@@ -403,6 +418,7 @@ final class Registry {
 	 * @param array<string, mixed> $args What it was registered with.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private function add_email( string $id, array $args ): bool {
 		$email = array_merge(
@@ -491,6 +507,7 @@ final class Registry {
 	 * @param string $method  Which method was called.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private function unknown_context( string $context, string $method ): void {
 		// Named as the plugin's own wrapper is, when it has one: that is

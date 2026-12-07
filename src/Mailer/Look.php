@@ -31,6 +31,8 @@ use SugarCommerce\Support\Site;
  * words drawn on the colour and the links beside it are worked out from the
  * colour, so a pale brand colour gets dark words on it and nobody has to be
  * told about contrast.
+ *
+ * @since 1.0.0
  */
 final class Look {
 
@@ -56,9 +58,11 @@ final class Look {
 	private string $drawing = '';
 
 	/**
-	 * Construct.
+	 * Give the look its mailer.
 	 *
 	 * @param Mailer $mailer The mailer.
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct( private Mailer $mailer ) {}
 
@@ -67,6 +71,7 @@ final class Look {
 	 *
 	 * @return array<string, array{label: string, description: string, file: string}>
 	 *         By name. `file` is empty for one of the library's own.
+	 * @since 1.0.0
 	 */
 	public function templates(): array {
 		$templates = $this->mailer->config( 'templates' );
@@ -134,6 +139,7 @@ final class Look {
 	 * @param callable             $draw What to run.
 	 *
 	 * @return mixed Whatever `$draw` returned.
+	 * @since 1.0.0
 	 */
 	public function trying( array $look, callable $draw ): mixed {
 		$before       = $this->trying;
@@ -152,6 +158,7 @@ final class Look {
 	 * @param string $key Which.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	public function tried( string $key ): mixed {
 		return $this->trying[ $key ] ?? null;
@@ -166,6 +173,7 @@ final class Look {
 	 * `footer_enabled`) is not read.
 	 *
 	 * @return array{template: string, color: string, logo: int, logo_height: string, footer: string}
+	 * @since 1.0.0
 	 */
 	public function chosen(): array {
 		$store = $this->mailer->store();
@@ -213,6 +221,7 @@ final class Look {
 	 *                     `default`, or empty for "none of its own".
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function design( string $name, string $none = 'default' ): string {
 		$name    = sanitize_key( $name );
@@ -238,6 +247,7 @@ final class Look {
 	 *
 	 * @return array{template: string, color: string, logo_url: string, logo_height: int, footer: string}
 	 *         `footer` is plain text, a line to a line.
+	 * @since 1.0.0
 	 */
 	public function brand( string $id = '' ): array {
 		$chosen = $this->chosen();
@@ -287,6 +297,7 @@ final class Look {
 	 * @param string $id The email, or empty for the look on its own.
 	 *
 	 * @return array{template: string, context: array<string, string>}
+	 * @since 1.0.0
 	 */
 	public function settings( string $id = '' ): array {
 		$brand = $this->brand( $id );
@@ -345,6 +356,7 @@ final class Look {
 	 * @param string $id The email; empty for the look on its own.
 	 *
 	 * @return string Markup; empty for none.
+	 * @since 1.0.0
 	 */
 	private function links( string $id ): string {
 		$given = $this->mailer->config( 'footer_links' );
@@ -380,6 +392,7 @@ final class Look {
 	 * being filled in for.
 	 *
 	 * @return string A design's name, or empty before any email is built.
+	 * @since 1.0.0
 	 */
 	public function drawing(): string {
 		return $this->drawing;
@@ -389,6 +402,7 @@ final class Look {
 	 * The footer of a site that has not written one.
 	 *
 	 * @return string Plain text, a line to a line.
+	 * @since 1.0.0
 	 */
 	public function default_footer(): string {
 		$given = $this->mailer->config( 'default_footer' );
@@ -406,6 +420,7 @@ final class Look {
 	 * blue for a theme with no palette.
 	 *
 	 * @return string Six hex digits.
+	 * @since 1.0.0
 	 */
 	public function colour(): string {
 		$given = strtolower( trim( (string) $this->mailer->config( 'colour', '' ) ) );
@@ -422,6 +437,7 @@ final class Look {
 	 *
 	 * @return string|null Six hex digits, or null when the theme has none
 	 *                     to give.
+	 * @since 1.0.0
 	 */
 	public static function theme_colour(): ?string {
 		$palette = wp_get_global_settings( [ 'color', 'palette', 'theme' ] );
@@ -459,6 +475,7 @@ final class Look {
 	 * @param int|null $logo An attachment id; the chosen one when null.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function logo_is_svg( ?int $logo = null ): bool {
 		$logo ??= (int) $this->chosen()['logo'];
@@ -478,6 +495,7 @@ final class Look {
 	 * reader. GD cannot read SVG at all.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function can_rasterise(): bool {
 		if ( ! class_exists( 'Imagick' ) ) {
@@ -500,6 +518,7 @@ final class Look {
 	 * @param int $logo The SVG's attachment id.
 	 *
 	 * @return int|\WP_Error The new attachment's id.
+	 * @since 1.0.0
 	 */
 	public function png_copy( int $logo ): int|\WP_Error {
 		$file = (string) get_attached_file( $logo );
@@ -554,6 +573,7 @@ final class Look {
 	 * How tall a logo is drawn: the names on the card, and the pixels.
 	 *
 	 * @return array<string, int>
+	 * @since 1.0.0
 	 */
 	public function heights(): array {
 		return array_map( 'intval', (array) $this->mailer->config( 'logo_heights', [] ) );
@@ -568,6 +588,7 @@ final class Look {
 	 * @param array<string, mixed> $chosen From self::chosen().
 	 *
 	 * @return string Plain text, a line to a line.
+	 * @since 1.0.0
 	 */
 	private function footer( array $chosen ): string {
 		if ( '' === (string) $chosen['footer'] ) {
@@ -605,6 +626,7 @@ final class Look {
 	 * The library's own designs, as a site is offered them.
 	 *
 	 * @return array<string, array{label: string, description: string}>
+	 * @since 1.0.0
 	 */
 	private static function library_templates(): array {
 		return [

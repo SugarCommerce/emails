@@ -31,6 +31,8 @@ use SugarCommerce\Emails\Utils\Runtime;
  * instead, with whoever it was for in the subject and an `X-Original-To`
  * header. The usual way a staging copy of a shop emails the real customers
  * in its database is that nobody set it.
+ *
+ * @since 1.0.0
  */
 final class Delivery {
 
@@ -54,6 +56,7 @@ final class Delivery {
 	 * @param Transport|null $transport The transport.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function use( ?Transport $transport ): void {
 		self::$transport = $transport;
@@ -63,6 +66,7 @@ final class Delivery {
 	 * The transport an email with none of its own goes through.
 	 *
 	 * @return Transport
+	 * @since 1.0.0
 	 */
 	public static function transport(): Transport {
 		$transport = self::$transport ?? new WpMail();
@@ -86,6 +90,7 @@ final class Delivery {
 	 * @param string $address The inbox.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function redirect( string $address ): void {
 		self::$redirect = trim( $address );
@@ -95,6 +100,7 @@ final class Delivery {
 	 * The inbox every email goes to instead, or empty.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function redirected_to(): string {
 		/**
@@ -119,6 +125,7 @@ final class Delivery {
 	 *                                one everything goes through.
 	 *
 	 * @return Result
+	 * @since 1.0.0
 	 */
 	public static function send( Message $message, ?Transport $via = null ): Result {
 		$transport = $via ?? self::transport();
@@ -151,6 +158,7 @@ final class Delivery {
 	 * Forget the transport and the redirect. For tests.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function reset(): void {
 		self::$transport = null;
@@ -167,6 +175,7 @@ final class Delivery {
 	 * @param string  $inbox   Where it goes instead.
 	 *
 	 * @return Message
+	 * @since 1.0.0
 	 */
 	private static function redirected( Message $message, string $inbox ): Message {
 		$original = implode( ', ', array_merge( $message->to, $message->cc, $message->bcc ) );

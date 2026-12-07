@@ -16,9 +16,10 @@ use SugarCommerce\Emails\Interfaces\Component as ComponentInterface;
 use SugarCommerce\Emails\Render\Palette;
 
 /**
- * AbstractComponent
+ * The base an email component is built on.
  *
- * Base class for email components with common utilities.
+ * What every component shares: the colours of the design the email is
+ * drawn in, the fonts it writes in, and no single argument by default.
  *
  * @since 1.0.0
  */
@@ -40,6 +41,7 @@ abstract class Component implements ComponentInterface {
 	 * it.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public static function primary_key(): string {
@@ -52,6 +54,7 @@ abstract class Component implements ComponentInterface {
 	 * @param string $role `text`, `muted`, `line`, `surface`, `accent`...
 	 *
 	 * @return string A hex colour, safe in a style attribute.
+	 * @since 1.0.0
 	 */
 	protected static function color( string $role ): string {
 		return esc_attr( Palette::get( $role ) );
@@ -61,6 +64,7 @@ abstract class Component implements ComponentInterface {
 	 * The fonts every component writes in.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected static function font(): string {
 		return "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";

@@ -88,6 +88,7 @@ class KeyValueList extends Component {
 	 * @param string $value Plain text.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function lines( string $value ): string {
 		$lines = preg_split( '/\R/u', trim( $value ) );

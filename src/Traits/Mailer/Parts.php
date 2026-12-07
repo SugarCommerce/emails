@@ -33,58 +33,81 @@ use SugarCommerce\Emails\Transport;
 trait Parts {
 
 	/**
-	 * The parts.
+	 * Where the mailer's settings are kept, and under which names.
 	 *
 	 * @return Store
+	 * @since 1.0.0
 	 */
 	public function store(): Store {
 		return $this->store;
 	}
 
 	/**
+	 * The emails and merge tags registered with the mailer.
+	 *
 	 * @return Registry
+	 * @since 1.0.0
 	 */
 	public function registry(): Registry {
 		return $this->registry;
 	}
 
 	/**
+	 * The kinds of record its emails are written about, and how each is
+	 * found.
+	 *
 	 * @return Contexts
+	 * @since 1.0.0
 	 */
 	public function contexts(): Contexts {
 		return $this->contexts;
 	}
 
 	/**
+	 * What sends one registered email about one record.
+	 *
 	 * @return Sender
+	 * @since 1.0.0
 	 */
 	public function sender(): Sender {
 		return $this->sender;
 	}
 
 	/**
+	 * The design, colour, logo and footer of every email.
+	 *
 	 * @return Look
+	 * @since 1.0.0
 	 */
 	public function look(): Look {
 		return $this->look;
 	}
 
 	/**
+	 * Every registered email's editor, as settings fields.
+	 *
 	 * @return Panels
+	 * @since 1.0.0
 	 */
 	public function panels(): Panels {
 		return $this->panels;
 	}
 
 	/**
+	 * The Preview and Send a test buttons on an email's panel.
+	 *
 	 * @return Actions
+	 * @since 1.0.0
 	 */
 	public function actions(): Actions {
 		return $this->actions;
 	}
 
 	/**
+	 * The card where a site chooses what its emails look like.
+	 *
 	 * @return LookCard
+	 * @since 1.0.0
 	 */
 	public function look_card(): LookCard {
 		return $this->look_card;
@@ -94,6 +117,7 @@ trait Parts {
 	 * How its emails leave the site.
 	 *
 	 * @return Transport|null Null for the one everything goes through.
+	 * @since 1.0.0
 	 */
 	public function transport(): ?Transport {
 		$given     = $this->config( 'transport' );

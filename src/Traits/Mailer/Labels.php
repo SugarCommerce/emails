@@ -26,6 +26,7 @@ trait Labels {
 	 * @param string $key Which.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function label( string $key ): string {
 		$given = ( (array) $this->config( 'labels', [] ) )[ $key ] ?? null;
@@ -37,6 +38,7 @@ trait Labels {
 	 * The words the library uses where a plugin has not given its own.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	private static function labels(): array {
 		return [

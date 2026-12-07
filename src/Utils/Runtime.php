@@ -31,6 +31,8 @@ use SugarCommerce\Plugin\Build;
  * namespace. In a prefixed build `__NAMESPACE__` begins with the consumer's
  * prefix ("MyPlugin\SugarCommerce\Emails\Utils"), unique per plugin
  * by construction, so every key comes out distinct with no configuration.
+ *
+ * @since 1.0.0
  */
 final class Runtime {
 
@@ -55,6 +57,7 @@ final class Runtime {
 	 * prefixed build.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function prefix(): string {
 		return self::prefix_for( __NAMESPACE__ );
@@ -82,6 +85,7 @@ final class Runtime {
 	 * @param string $under The namespace this class is compiled under, prefixed or not.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function prefix_for( string $under ): string {
 		$build = Build::name( $under, self::OWN_SEGMENTS );
@@ -95,6 +99,7 @@ final class Runtime {
 	 * @param string $suffix Optional handle suffix.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function handle( string $suffix = '' ): string {
 		return '' === $suffix ? self::prefix() : self::prefix() . '-' . $suffix;
@@ -106,6 +111,7 @@ final class Runtime {
 	 * @param string $suffix Optional key suffix.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function key( string $suffix = '' ): string {
 		$base = str_replace( '-', '_', self::prefix() );
@@ -119,6 +125,7 @@ final class Runtime {
 	 * @param string $suffix What the hook is for.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function hook( string $suffix ): string {
 		return self::key( $suffix );

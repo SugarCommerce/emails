@@ -31,6 +31,8 @@ use WP_Error;
  * client that shows the receipt. `html` is markup the callback built itself,
  * and is trusted as it is. Anything else names a component, which draws what
  * the callback returns as its arguments.
+ *
+ * @since 1.0.0
  */
 final class Tag {
 
@@ -49,10 +51,12 @@ final class Tag {
 	private array $config;
 
 	/**
-	 * Construct.
+	 * Define a tag, its configuration filled out with the defaults.
 	 *
 	 * @param string               $name   Its name.
 	 * @param array<string, mixed> $config Its configuration.
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct( string $name, array $config ) {
 		$this->name   = trim( $name, '{} ' );
@@ -74,6 +78,7 @@ final class Tag {
 	 * Its name.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function name(): string {
 		return $this->name;
@@ -83,6 +88,7 @@ final class Tag {
 	 * How it is written in an email.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function placeholder(): string {
 		return '{' . $this->name . '}';
@@ -95,6 +101,7 @@ final class Tag {
 	 * @param mixed  $fallback Returned when it is not set.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	public function get( string $key, mixed $fallback = null ): mixed {
 		return $this->config[ $key ] ?? $fallback;
@@ -104,6 +111,7 @@ final class Tag {
 	 * Whether it draws a component rather than putting in a word.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function is_component(): bool {
 		return Components::has( (string) $this->config['type'] );
@@ -122,6 +130,7 @@ final class Tag {
 	 * @param mixed $data Whatever the email is about.
 	 *
 	 * @return string|WP_Error
+	 * @since 1.0.0
 	 */
 	public function render( mixed $data ): string|WP_Error {
 		try {
@@ -146,6 +155,7 @@ final class Tag {
 	 * For the preview on a settings screen, where there is no order to show.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function preview(): string {
 		$preview = $this->config['preview'];
@@ -176,6 +186,7 @@ final class Tag {
 	 * the other agrees about.
 	 *
 	 * @return array{name: string, tag: string, description: string}
+	 * @since 1.0.0
 	 */
 	public function for_editor(): array {
 		return [
@@ -197,6 +208,7 @@ final class Tag {
 	 * @param mixed $data Whatever the email is about.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function text( mixed $data ): string {
 		if ( ! is_callable( $this->config['callback'] ) ) {
@@ -215,6 +227,7 @@ final class Tag {
 	 * @param mixed $data Whatever the email is about.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function component( mixed $data ): string {
 		$type = (string) $this->config['type'];

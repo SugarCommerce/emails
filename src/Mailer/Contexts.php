@@ -34,13 +34,17 @@ use SugarCommerce\Emails\Mailer;
  * `group` is the mailer's own group when left out. The list is filtered with
  * `{prefix}_email_contexts`, so another plugin with records of its own adds
  * one and its emails and tags name it.
+ *
+ * @since 1.0.0
  */
 final class Contexts {
 
 	/**
-	 * Construct.
+	 * Give the contexts their mailer.
 	 *
 	 * @param Mailer $mailer The mailer.
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct( private Mailer $mailer ) {}
 
@@ -48,6 +52,7 @@ final class Contexts {
 	 * Every context, by name.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	public function all(): array {
 		$contexts = [];
@@ -76,6 +81,7 @@ final class Contexts {
 	 * The context an email or a tag is about when it does not say.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function default(): string {
 		$named = (string) $this->mailer->config( 'default_context', '' );
@@ -93,6 +99,7 @@ final class Contexts {
 	 * @param string $context Its name.
 	 *
 	 * @return array<string, mixed>|null
+	 * @since 1.0.0
 	 */
 	public function get( string $context ): ?array {
 		$found = $this->all()[ $context ] ?? null;
@@ -106,6 +113,7 @@ final class Contexts {
 	 * @param string $context Its name.
 	 *
 	 * @return string Empty for a context nobody registered.
+	 * @since 1.0.0
 	 */
 	public function group( string $context ): string {
 		return (string) ( $this->get( $context )['group'] ?? '' );
@@ -123,6 +131,7 @@ final class Contexts {
 	 * @param mixed  $data    A row, an id, or nothing.
 	 *
 	 * @return mixed The record, or null when there is none.
+	 * @since 1.0.0
 	 */
 	public function load( string $context, mixed $data ): mixed {
 		if ( is_object( $data ) || ( is_array( $data ) && [] !== $data ) ) {
@@ -146,6 +155,7 @@ final class Contexts {
 	 * @param string $context The context.
 	 *
 	 * @return int An id, or 0.
+	 * @since 1.0.0
 	 */
 	public function latest( string $context ): int {
 		$found = $this->get( $context );

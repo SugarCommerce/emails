@@ -27,6 +27,8 @@ use WP_Error;
  * who it goes to, build it and say how it went. A plugin's own emails take
  * this road, so another plugin's email is switched off, reworded and
  * reported exactly as theirs are.
+ *
+ * @since 1.0.0
  */
 final class Sender {
 
@@ -42,9 +44,11 @@ final class Sender {
 	private const array EXTRAS = [ 'attachments', 'cc', 'bcc' ];
 
 	/**
-	 * Construct.
+	 * Give the sender its mailer.
 	 *
 	 * @param Mailer $mailer The mailer.
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct( private Mailer $mailer ) {}
 
@@ -59,6 +63,7 @@ final class Sender {
 	 *                                     what the email was registered with.
 	 *
 	 * @return true|WP_Error True when it went, or was not meant to.
+	 * @since 1.0.0
 	 */
 	public function send( string $id, mixed $record, array $args = [] ): true|WP_Error {
 		$this->mailer->ready();
@@ -168,6 +173,7 @@ final class Sender {
 	 *                                        `subject`, `content`, `context`.
 	 *
 	 * @return true|WP_Error
+	 * @since 1.0.0
 	 */
 	public function deliver( string $id, array $overrides ): true|WP_Error {
 		$email = Emails::compose( $this->mailer->group(), $id, array_diff_key( $overrides, array_flip( self::EXTRAS ) ) );
@@ -196,6 +202,7 @@ final class Sender {
 	 * @param array<string, mixed> $overrides What deliver() was given.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private function extras( Email $email, string $id, array $overrides ): void {
 		$about      = $overrides['data'] ?? null;
@@ -286,6 +293,7 @@ final class Sender {
 	 * @param WP_Error $error Why.
 	 *
 	 * @return WP_Error
+	 * @since 1.0.0
 	 */
 	private function failed( string $id, mixed $about, WP_Error $error ): WP_Error {
 		/**

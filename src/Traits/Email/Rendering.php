@@ -33,6 +33,7 @@ trait Rendering {
 	 * The finished email.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function html(): string {
 		$processor = new Processor( $this->groups );
@@ -54,6 +55,7 @@ trait Rendering {
 	 * @param Processor $processor Fills its tags in.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function rendered( Processor $processor ): string {
 
@@ -90,6 +92,7 @@ trait Rendering {
 	 * The finished email, with samples where the real values would be.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function preview(): string {
 		$processor = new Processor( $this->groups );
@@ -124,6 +127,7 @@ trait Rendering {
 	 * @param string   $part `title`, or `subtitle`.
 	 *
 	 * @return string|null
+	 * @since 1.0.0
 	 */
 	private function titled( callable $fill, string $part = 'title' ): ?string {
 		$title = $this->context[ $part ] ?? null;
@@ -155,6 +159,7 @@ trait Rendering {
 	 * @param string|null $subtitle  The line under it, with its tags filled in.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function wrap( string $body, string $subject, string $preheader = '', ?string $title = null, ?string $subtitle = null ): string {
 		$shell = Templates::get( $this->template );
@@ -216,6 +221,7 @@ trait Rendering {
 	 * @param array<string, mixed> $replacements What it is filled with.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function optional( string $shell, array $replacements ): string {
 		return (string) preg_replace_callback(
@@ -237,6 +243,7 @@ trait Rendering {
 	 * @param string $preheader The inbox line, or empty.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function document( string $html, string $preheader ): string {
 		$lang = str_replace( '_', '-', function_exists( 'get_bloginfo' ) ? (string) get_bloginfo( 'language' ) : '' );
@@ -284,6 +291,7 @@ trait Rendering {
 	 * @param array<string, mixed> $given        What this email was given itself.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	private static function look( array $replacements, array $given ): array {
 		$primary = Color::hex( $replacements['color_primary'] ?? '', '#2271b1' );
@@ -316,6 +324,7 @@ trait Rendering {
 	 * @param float  $amount How much of it, 0 to 1.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function tint( string $hex, float $amount ): string {
 		$rgb = Color::rgb( $hex ) ?? [ 34, 113, 177 ];
@@ -328,6 +337,7 @@ trait Rendering {
 	 * What every email knows about the site it came from.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	private static function site_context(): array {
 		return [

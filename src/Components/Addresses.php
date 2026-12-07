@@ -20,6 +20,8 @@ use SugarCommerce\Emails\Abstracts\Component;
  *
  * A block with no lines is left out, and with none at all nothing is
  * drawn. Each line is text.
+ *
+ * @since 1.0.0
  */
 class Addresses extends Component {
 
@@ -31,6 +33,7 @@ class Addresses extends Component {
 	 * }
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public static function render( array $args = [] ): string {

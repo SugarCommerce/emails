@@ -140,6 +140,7 @@ class Templates {
 	 * @param string $template Template name, as given.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function resolve( string $template ): string {
 		$template = self::name( $template );
@@ -161,6 +162,7 @@ class Templates {
 	 * @param string $template Template name, as given.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function name( string $template ): string {
 		return sanitize_file_name( basename( $template ) );

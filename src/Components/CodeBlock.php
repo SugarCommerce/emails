@@ -22,6 +22,8 @@ use SugarCommerce\Emails\Abstracts\Component;
  * where the mail client allows it); and a line under it, such as what else
  * the key works for. A long key breaks inside the box rather than pushing
  * the email wider than a phone.
+ *
+ * @since 1.0.0
  */
 class CodeBlock extends Component {
 
@@ -39,6 +41,7 @@ class CodeBlock extends Component {
 	 * }
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public static function render( array $args = [] ): string {
@@ -71,6 +74,7 @@ class CodeBlock extends Component {
 	 * string rather than an array: the code.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public static function primary_key(): string {

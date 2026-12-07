@@ -23,6 +23,8 @@ use SugarCommerce\Emails\Models\Result;
  * is the provider's trouble and worth another go; any other 4xx -- a wrong
  * key, an address it refused -- fails the same way every time, and trying
  * again only puts off finding out.
+ *
+ * @since 1.0.0
  */
 trait Api {
 
@@ -37,6 +39,7 @@ trait Api {
 	 * @param string                $error_key Where it keeps the reason.
 	 *
 	 * @return Result
+	 * @since 1.0.0
 	 */
 	private function post( string $url, array $payload, array $headers, int $timeout, string $id_key, string $error_key = 'message' ): Result {
 		foreach ( $headers as $name => $value ) {
@@ -98,6 +101,7 @@ trait Api {
 	 * @param mixed $value Decoded JSON.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function words( mixed $value ): string {
 		if ( is_string( $value ) || is_int( $value ) || is_float( $value ) ) {
@@ -125,6 +129,7 @@ trait Api {
 	 * @param string $from As given.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function sender( string $from ): string {
 		return Address::try_parse( $from )?->header() ?? $from;
@@ -139,6 +144,7 @@ trait Api {
 	 * @param string[] $paths The files.
 	 *
 	 * @return array<int, array{name: string, content: string, type: string}>
+	 * @since 1.0.0
 	 */
 	private static function files( array $paths ): array {
 		$files = [];

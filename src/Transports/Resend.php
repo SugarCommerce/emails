@@ -26,6 +26,8 @@ use SugarCommerce\Emails\Transport;
  * named `category` -- which Resend sends back with its webhooks. Resend
  * takes only letters, numbers, `_` and `-` in a tag, so anything else is
  * written as `_` rather than having the email refused.
+ *
+ * @since 1.0.0
  */
 final class Resend implements Transport {
 
@@ -39,11 +41,13 @@ final class Resend implements Transport {
 	private const string ENDPOINT = 'https://api.resend.com/emails';
 
 	/**
-	 * Construct.
+	 * Connect to a Resend account.
 	 *
 	 * @param string $api_key The API key.
 	 * @param string $from    The address to send from when a message names none.
 	 * @param int    $timeout Seconds.
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct(
 		#[\SensitiveParameter] private string $api_key,
@@ -55,6 +59,7 @@ final class Resend implements Transport {
 	 * What var_dump() shows: the settings, never the key.
 	 *
 	 * @return array<string, string|int>
+	 * @since 1.0.0
 	 */
 	public function __debugInfo(): array {
 		return [
@@ -70,6 +75,7 @@ final class Resend implements Transport {
 	 * @param Message $message The finished email.
 	 *
 	 * @return Result
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function send( Message $message ): Result {
@@ -124,6 +130,7 @@ final class Resend implements Transport {
 	 * Its name.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function name(): string {
@@ -136,6 +143,7 @@ final class Resend implements Transport {
 	 * @param string $word As given.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function tag_word( string $word ): string {
 		return substr( (string) preg_replace( '/[^A-Za-z0-9_-]/', '_', $word ), 0, 256 );

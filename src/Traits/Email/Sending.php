@@ -29,6 +29,7 @@ trait Sending {
 	 * What went wrong filling the tags in.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	public function problems(): array {
 		return $this->problems;
@@ -43,6 +44,7 @@ trait Sending {
 	 * across every email in a test.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	public function unknown(): array {
 		return $this->unknown;
@@ -53,6 +55,7 @@ trait Sending {
 	 * whether trying again could help. Null before a send.
 	 *
 	 * @return Result|null
+	 * @since 1.0.0
 	 */
 	public function result(): ?Result {
 		return $this->result;
@@ -65,6 +68,7 @@ trait Sending {
 	 * so problems() and unknown() are about this build.
 	 *
 	 * @return Message
+	 * @since 1.0.0
 	 */
 	public function message(): Message {
 		$html = $this->html();
@@ -91,6 +95,7 @@ trait Sending {
 	 * Send it.
 	 *
 	 * @return true|WP_Error
+	 * @since 1.0.0
 	 */
 	public function send(): true|WP_Error {
 		$this->result = null;

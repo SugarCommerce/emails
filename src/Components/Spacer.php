@@ -60,6 +60,7 @@ class Spacer extends Component {
 	 * to add a component and forget it.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public static function primary_key(): string {

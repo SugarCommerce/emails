@@ -22,6 +22,8 @@ use SugarCommerce\Emails\Transport;
  * For a test suite, and the reason is not convenience: a suite wired to a
  * real provider emails a real customer sooner or later, usually from a
  * fixture that looked made up. Assert against what was kept instead.
+ *
+ * @since 1.0.0
  */
 final class Memory implements Transport {
 
@@ -33,11 +35,14 @@ final class Memory implements Transport {
 	private array $sent = [];
 
 	/**
-	 * Construct.
+	 * Make a transport that keeps messages, and says each send worked or
+	 * failed.
 	 *
 	 * @param bool   $succeed Whether a send reports success. False to try a
 	 *                        plugin's handling of a failure.
 	 * @param string $error   Why it failed, when it does.
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct( private bool $succeed = true, private string $error = 'Simulated failure' ) {}
 
@@ -47,6 +52,7 @@ final class Memory implements Transport {
 	 * @param Message $message The finished email.
 	 *
 	 * @return Result
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function send( Message $message ): Result {
@@ -63,6 +69,7 @@ final class Memory implements Transport {
 	 * Its name.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function name(): string {
@@ -73,6 +80,7 @@ final class Memory implements Transport {
 	 * Everything kept.
 	 *
 	 * @return Message[]
+	 * @since 1.0.0
 	 */
 	public function messages(): array {
 		return $this->sent;
@@ -82,6 +90,7 @@ final class Memory implements Transport {
 	 * The newest, or null.
 	 *
 	 * @return Message|null
+	 * @since 1.0.0
 	 */
 	public function last(): ?Message {
 		return [] === $this->sent ? null : $this->sent[ count( $this->sent ) - 1 ];
@@ -93,6 +102,7 @@ final class Memory implements Transport {
 	 * @param string $email The address.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function sent_to( string $email ): bool {
 		foreach ( $this->sent as $message ) {
@@ -110,6 +120,7 @@ final class Memory implements Transport {
 	 * Forget everything.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function clear(): void {
 		$this->sent = [];

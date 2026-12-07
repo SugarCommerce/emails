@@ -49,6 +49,8 @@ use SugarCommerce\Emails\Traits\Email\Sending;
  * The subject is filled in from the same tags as the body — it used to reach
  * the customer as typed, `{site_name}` and all — and being a header it is
  * filled in as words on one line, not as markup.
+ *
+ * @since 1.0.0
  */
 final class Email {
 
@@ -225,6 +227,7 @@ final class Email {
 	 * Start an email.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public static function make(): self {
 		return new self();
@@ -236,6 +239,7 @@ final class Email {
 	 * @param string $subject The subject.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public function subject( string $subject ): self {
 		$this->subject = self::one_line( $subject );
@@ -249,6 +253,7 @@ final class Email {
 	 * @param string $content The body, with tags in it.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public function content( string $content ): self {
 		$this->content = $content;
@@ -266,6 +271,7 @@ final class Email {
 	 * @param string $preheader One short sentence.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public function preheader( string $preheader ): self {
 		$this->preheader = self::one_line( $preheader );
@@ -279,6 +285,7 @@ final class Email {
 	 * @param string $text The words, as they should read in a text client.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public function text( string $text ): self {
 		$this->text = $text;
@@ -292,6 +299,7 @@ final class Email {
 	 * @param string $template The template.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public function template( string $template ): self {
 		$this->template = $template;
@@ -305,6 +313,7 @@ final class Email {
 	 * @param string|string[] $groups One group or several.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public function tags( string|array $groups ): self {
 		$this->groups = array_values( array_unique( array_merge( $this->groups, (array) $groups ) ) );
@@ -318,6 +327,7 @@ final class Email {
 	 * @param mixed $data The order, the customer, the subscription.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public function about( mixed $data ): self {
 		$this->data = $data;
@@ -336,6 +346,7 @@ final class Email {
 	 * @param array<string, string> $context title, subtitle, footer and the rest.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public function context( array $context ): self {
 		$this->context = array_merge( $this->context, $context );
@@ -357,6 +368,7 @@ final class Email {
 	 * @param string|int $value Its value, on one line. Empty takes it off.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public function meta( string $key, string|int $value ): self {
 		$key = self::one_line( $key );
@@ -387,6 +399,7 @@ final class Email {
 	 * @param string $tag The kind. Empty for none.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public function tag( string $tag ): self {
 		$this->tag = self::one_line( $tag );
@@ -401,6 +414,7 @@ final class Email {
 	 * @param string $value Its value.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public function header( string $name, string $value ): self {
 		$name = self::one_line( $name );
@@ -435,6 +449,7 @@ final class Email {
 	 * @param bool   $one_click Whether it acts on the provider's POST.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public function unsubscribe( string $url, bool $one_click = true ): self {
 		unset( $this->headers['List-Unsubscribe'], $this->headers['List-Unsubscribe-Post'] );
@@ -460,6 +475,7 @@ final class Email {
 	 * @param string $path The file.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public function attach( string $path ): self {
 		if ( is_readable( $path ) ) {
@@ -476,6 +492,7 @@ final class Email {
 	 * @param Transport|null $transport The transport, or null for the usual.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public function via( ?Transport $transport ): self {
 		$this->transport = $transport;
@@ -494,6 +511,7 @@ final class Email {
 	 * @param string $value The value.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function one_line( string $value ): string {
 		return trim( (string) preg_replace( '/[\r\n]+/', ' ', $value ) );

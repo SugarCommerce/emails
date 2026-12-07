@@ -24,6 +24,8 @@ use SugarCommerce\Emails\Mailer;
  *
  * The fields are in the shape wp-register-setting-fields takes, with the
  * `email_editor` field wp-field-kit draws.
+ *
+ * @since 1.0.0
  */
 final class Panels {
 	/**
@@ -36,9 +38,11 @@ final class Panels {
 
 
 	/**
-	 * Construct.
+	 * Give the panels their mailer.
 	 *
 	 * @param Mailer $mailer The mailer.
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct( private Mailer $mailer ) {}
 
@@ -46,6 +50,7 @@ final class Panels {
 	 * The panels, in the order the emails were registered.
 	 *
 	 * @return array<string, array<string, mixed>> Fields, by setting.
+	 * @since 1.0.0
 	 */
 	public function fields(): array {
 		$fields = [];
@@ -75,6 +80,7 @@ final class Panels {
 	 * @param string $id The email.
 	 *
 	 * @return array{subject: string, body: string}
+	 * @since 1.0.0
 	 */
 	public function defaults( string $id ): array {
 		$this->mailer->ready();
@@ -97,6 +103,7 @@ final class Panels {
 	 * Run it before the settings screen draws.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function fill_blanks(): void {
 		$this->mailer->ready();
@@ -169,6 +176,7 @@ final class Panels {
 	 *                                    `description` and `recipient`.
 	 *
 	 * @return array<string, mixed> Field configuration, to merge in.
+	 * @since 1.0.0
 	 */
 	public function header( array $email ): array {
 		return [
@@ -206,6 +214,7 @@ final class Panels {
 	 *                                    `field` an address typed in
 	 *                                    replaces it with, and `address`,
 	 *                                    the words read out with one.
+	 * @since 1.0.0
 	 */
 	public function to( mixed $recipient, string $to = '' ): ?array {
 		if ( 'admin' === $recipient ) {
@@ -249,6 +258,7 @@ final class Panels {
 	 * @param mixed $fields What it was registered with.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	public static function own_fields( mixed $fields ): array {
 		$own = [];
@@ -271,6 +281,7 @@ final class Panels {
 	 * @param string $context What kind of email the editor is for.
 	 *
 	 * @return array<int, array{name: string, tag: string, description: string, group: string}>
+	 * @since 1.0.0
 	 */
 	public function editor_tags( string $context = '' ): array {
 		$tags = array_map(
@@ -314,6 +325,7 @@ final class Panels {
 	 * @param array<string, mixed> $email What it was registered with.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	private function field( string $id, array $email ): array {
 		$to_site = 'admin' === $email['recipient'];

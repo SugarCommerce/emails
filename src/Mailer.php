@@ -59,6 +59,8 @@ use SugarCommerce\Support\Site;
  * says what an email can be about, `sender()` sends, `look()` is the design,
  * colour, logo and footer, `panels()` and `look_card()` are the settings
  * screen, and `actions()` are its Preview and Send a test buttons.
+ *
+ * @since 1.0.0
  */
 final class Mailer {
 
@@ -214,15 +216,43 @@ final class Mailer {
 	private bool $ready = false;
 
 	/**
-	 * The parts.
+	 * Where its settings are kept, and under which names.
 	 */
 	private Store $store;
+
+	/**
+	 * The emails and merge tags registered with it.
+	 */
 	private Registry $registry;
+
+	/**
+	 * The kinds of record its emails are written about.
+	 */
 	private Contexts $contexts;
+
+	/**
+	 * What sends one of its emails about one record.
+	 */
 	private Sender $sender;
+
+	/**
+	 * The design, colour, logo and footer of its emails.
+	 */
 	private Look $look;
+
+	/**
+	 * Each email's editor, as settings fields.
+	 */
 	private Panels $panels;
+
+	/**
+	 * The Preview and Send a test buttons.
+	 */
 	private Actions $actions;
+
+	/**
+	 * The card where a site chooses its emails' look.
+	 */
 	private LookCard $look_card;
 
 	/**
@@ -234,6 +264,7 @@ final class Mailer {
 	 * @param array<string, mixed> $config See self::DEFAULTS.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public static function register( string $id, array $config = [] ): self {
 		$mailer = new self( sanitize_key( $id ), $config );
@@ -257,6 +288,7 @@ final class Mailer {
 	 * @param string $id Its id.
 	 *
 	 * @return self|null
+	 * @since 1.0.0
 	 */
 	public static function get( string $id ): ?self {
 		return self::$mailers[ sanitize_key( $id ) ] ?? null;
@@ -268,6 +300,7 @@ final class Mailer {
 	 * @param string $id Its id, or empty for all.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function forget( string $id = '' ): void {
 		if ( '' === $id ) {
@@ -287,6 +320,7 @@ final class Mailer {
 	 * so it is what the box can show as its placeholder.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function default_address(): string {
 		$host = (string) wp_parse_url( network_home_url(), PHP_URL_HOST );
@@ -295,10 +329,13 @@ final class Mailer {
 	}
 
 	/**
-	 * Construct.
+	 * Make a mailer, filling in its prefix, group and option name from its
+	 * id, and give it its parts.
 	 *
 	 * @param string               $id     Its id.
 	 * @param array<string, mixed> $config Its configuration.
+	 *
+	 * @since 1.0.0
 	 */
 	private function __construct( string $id, array $config ) {
 		$this->id     = $id;
@@ -326,6 +363,7 @@ final class Mailer {
 	 * Its id.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function id(): string {
 		return $this->id;
@@ -335,6 +373,7 @@ final class Mailer {
 	 * The group its emails are registered in with Emails.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function group(): string {
 		return (string) $this->config['group'];
@@ -346,6 +385,7 @@ final class Mailer {
 	 * @param string $suffix What it is for, such as `send_email`.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function hook( string $suffix ): string {
 		return $this->config['prefix'] . '_' . $suffix;
@@ -358,6 +398,7 @@ final class Mailer {
 	 * @param mixed  $fallback Returned when it is not set.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	public function config( string $key, mixed $fallback = null ): mixed {
 		if ( in_array( $key, self::LATE, true ) && ( $this->config[ $key ] ?? null ) instanceof Closure ) {
@@ -373,6 +414,7 @@ final class Mailer {
 	 * plugin has not registered its own of the same name.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private function site_tags(): void {
 		// Under the heading listed last, where the site's own tags go.
@@ -424,6 +466,7 @@ final class Mailer {
 	 * plugin's tag of the same name is the one that is used.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function ready(): void {
 		if ( $this->ready ) {
@@ -470,6 +513,7 @@ final class Mailer {
 	 * Whether ready() has run.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function is_ready(): bool {
 		return $this->ready;

@@ -31,6 +31,8 @@ use SugarCommerce\Emails\Transport;
  * delivery webhook -- which is how one is tied back to an order. Postmark
  * keeps ten fields, a name of up to twenty characters and a value of up to
  * eighty; anything longer is cut there rather than refused.
+ *
+ * @since 1.0.0
  */
 final class Postmark implements Transport {
 
@@ -51,13 +53,15 @@ final class Postmark implements Transport {
 	private const int METADATA_FIELDS = 10;
 
 	/**
-	 * Construct.
+	 * Connect to one Postmark server and message stream.
 	 *
 	 * @param string $token   The server's API token.
 	 * @param string $from    The address to send from when a message names none.
 	 * @param string $stream  The message stream. Transactional mail kept out
 	 *                        of a broadcast stream keeps its reputation.
 	 * @param int    $timeout Seconds.
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct(
 		#[\SensitiveParameter] private string $token,
@@ -70,6 +74,7 @@ final class Postmark implements Transport {
 	 * What var_dump() shows: the settings, never the token.
 	 *
 	 * @return array<string, string|int>
+	 * @since 1.0.0
 	 */
 	public function __debugInfo(): array {
 		return [
@@ -86,6 +91,7 @@ final class Postmark implements Transport {
 	 * @param Message $message The finished email.
 	 *
 	 * @return Result
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function send( Message $message ): Result {
@@ -140,6 +146,7 @@ final class Postmark implements Transport {
 	 * Its name.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function name(): string {

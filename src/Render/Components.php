@@ -27,6 +27,8 @@ use SugarCommerce\Emails\Utils\Runtime;
  * that is missing a block still sends.
  *
  * Now the classes are the list, and each says what its main argument is.
+ *
+ * @since 1.0.0
  */
 final class Components {
 
@@ -65,6 +67,7 @@ final class Components {
 	 * Every component, by type.
 	 *
 	 * @return array<string, class-string<Component>>
+	 * @since 1.0.0
 	 */
 	public static function all(): array {
 		if ( null === self::$map ) {
@@ -99,6 +102,7 @@ final class Components {
 	 * The types there are.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	public static function types(): array {
 		return array_keys( self::all() );
@@ -110,6 +114,7 @@ final class Components {
 	 * @param string $type The type.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function has( string $type ): bool {
 		return isset( self::all()[ $type ] );
@@ -122,6 +127,7 @@ final class Components {
 	 * @param array<string, mixed> $args What to draw.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function render( string $type, array $args = [] ): string {
 		$class = self::all()[ $type ] ?? null;
@@ -135,6 +141,7 @@ final class Components {
 	 * @param string $type The type.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function primary_key( string $type ): string {
 		$class = self::all()[ $type ] ?? null;
@@ -146,6 +153,7 @@ final class Components {
 	 * Forget the map. For tests, and for a filter added after first use.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function flush(): void {
 		self::$map = null;
@@ -161,6 +169,7 @@ final class Components {
 	 * @param string $component The class.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function type_of( string $component ): string {
 		$short = substr( (string) strrchr( '\\' . $component, '\\' ), 1 );

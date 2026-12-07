@@ -24,6 +24,8 @@ namespace SugarCommerce\Emails\Render;
  * So a preview chooses: light, the default, with those rules switched
  * off; or dark, with them switched on whatever the computer says. What is
  * sent is never changed by this.
+ *
+ * @since 1.0.0
  */
 final class Scheme {
 
@@ -41,6 +43,7 @@ final class Scheme {
 	 * @param string $scheme `light` or `dark`; anything else is light.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function force( string $html, string $scheme = 'light' ): string {
 		$dark = 'dark' === $scheme;
@@ -69,6 +72,7 @@ final class Scheme {
 	 * @param mixed $asked What was sent.
 	 *
 	 * @return string `light` or `dark`.
+	 * @since 1.0.0
 	 */
 	public static function of( mixed $asked ): string {
 		return in_array( $asked, self::SCHEMES, true ) ? (string) $asked : 'light';

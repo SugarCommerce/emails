@@ -30,6 +30,8 @@ namespace SugarCommerce\Emails;
  * A group is usually a plugin — `shop`, `crm` — and an email says which
  * groups its tags come from. Several groups can be used at once, because an
  * order confirmation wants the shop's tags and the site's.
+ *
+ * @since 1.0.0
  */
 final class Tags {
 
@@ -48,6 +50,7 @@ final class Tags {
 	 * @param array<string, mixed> $config Its configuration.
 	 *
 	 * @return Tag|null Null when it has no name.
+	 * @since 1.0.0
 	 */
 	public static function add( string $group, string $name, array $config ): ?Tag {
 		$group = sanitize_key( $group );
@@ -70,6 +73,7 @@ final class Tags {
 	 * @param string $group The group.
 	 *
 	 * @return array<string, Tag>
+	 * @since 1.0.0
 	 */
 	public static function group( string $group ): array {
 		return self::$tags[ sanitize_key( $group ) ] ?? [];
@@ -85,6 +89,7 @@ final class Tags {
 	 * @param string[] $groups The groups.
 	 *
 	 * @return array<string, Tag>
+	 * @since 1.0.0
 	 */
 	public static function groups( array $groups ): array {
 		$tags = [];
@@ -103,6 +108,7 @@ final class Tags {
 	 * @param string $name  Its name.
 	 *
 	 * @return Tag|null
+	 * @since 1.0.0
 	 */
 	public static function get( string $group, string $name ): ?Tag {
 		return self::$tags[ sanitize_key( $group ) ][ sanitize_key( trim( $name, '{} ' ) ) ] ?? null;
@@ -115,6 +121,7 @@ final class Tags {
 	 * @param string $name  Its name.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function has( string $group, string $name ): bool {
 		return null !== self::get( $group, $name );
@@ -124,6 +131,7 @@ final class Tags {
 	 * The groups there are.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	public static function all_groups(): array {
 		return array_keys( self::$tags );
@@ -140,6 +148,7 @@ final class Tags {
 	 * @param string[] $groups The groups.
 	 *
 	 * @return array<int, array{name: string, tag: string, description: string}>
+	 * @since 1.0.0
 	 */
 	public static function for_editor( array $groups ): array {
 		return array_values(
@@ -156,6 +165,7 @@ final class Tags {
 	 * @param string $group The group, or empty for all.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function forget( string $group = '' ): void {
 		if ( '' === $group ) {

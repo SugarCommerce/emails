@@ -33,6 +33,8 @@ use SugarCommerce\Emails\Utils\Runtime;
  *
  * Each colour also has a class (`sce-text`, `sce-muted`...), which the
  * light designs recolour for a mail client in dark mode.
+ *
+ * @since 1.0.0
  */
 final class Palette {
 
@@ -169,6 +171,7 @@ final class Palette {
 	 *                                      `color_link` when it gives them.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function begin( string $design, array $context = [] ): void {
 		self::$stack[] = self::for( $design, $context );
@@ -178,6 +181,7 @@ final class Palette {
 	 * Stop drawing in the design begun last.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function end(): void {
 		array_pop( self::$stack );
@@ -189,6 +193,7 @@ final class Palette {
 	 * @param string $role `text`, `muted`, `line`, `accent` and the rest.
 	 *
 	 * @return string A hex colour.
+	 * @since 1.0.0
 	 */
 	public static function get( string $role ): string {
 		$palette = self::current();
@@ -202,6 +207,7 @@ final class Palette {
 	 * Whether the design is a dark one.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function is_dark(): bool {
 		return '1' === ( self::current()['dark'] ?? '' );
@@ -211,6 +217,7 @@ final class Palette {
 	 * Every colour of the design being drawn in.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	public static function current(): array {
 		$last = end( self::$stack );
@@ -228,6 +235,7 @@ final class Palette {
 	 * @param array<string, mixed> $context The email's look.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	public static function for( string $design, array $context = [] ): array {
 		$base    = self::DESIGNS[ $design ] ?? self::DESIGNS['default'];
@@ -260,6 +268,7 @@ final class Palette {
 	 * Forget every palette begun. For tests.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function reset(): void {
 		self::$stack = [];

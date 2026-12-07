@@ -31,6 +31,8 @@ use WP_Error;
  * **A tag nobody registered does not go out as itself.** `{customer_name}`
  * left in the body reached the customer looking exactly like that. A tag the
  * registry does not know is removed, and named in the same report.
+ *
+ * @since 1.0.0
  */
 final class Processor {
 
@@ -56,9 +58,11 @@ final class Processor {
 	private array $unknown = [];
 
 	/**
-	 * Construct.
+	 * Start a fill-in over the tags of the given groups.
 	 *
 	 * @param string[] $groups The groups whose tags apply.
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct( array $groups ) {
 		$this->groups = array_values( array_filter( array_map( 'strval', $groups ) ) );
@@ -71,6 +75,7 @@ final class Processor {
 	 * @param mixed  $data    Whatever the email is about.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function process( string $content, mixed $data ): string {
 		/**
@@ -110,6 +115,7 @@ final class Processor {
 	 * @param mixed  $data    Whatever the email is about.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function plain( string $content, mixed $data ): string {
 		return $this->fill( $content, $data, true );
@@ -127,6 +133,7 @@ final class Processor {
 	 * @param bool   $plain   Whether the result is text rather than markup.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function fill( string $content, mixed $data, bool $plain ): string {
 		$this->problems = [];
@@ -159,6 +166,7 @@ final class Processor {
 	 * @param string $rendered The tag, as it would go into the body.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function text_of( string $rendered ): string {
 		return wp_specialchars_decode( wp_strip_all_tags( $rendered ), ENT_QUOTES );
@@ -170,6 +178,7 @@ final class Processor {
 	 * @param string $content The email, with tags in it.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function preview( string $content ): string {
 		$tags         = Tags::groups( $this->groups );
@@ -199,6 +208,7 @@ final class Processor {
 	 * @param array<string, string> $replacements Placeholder to value.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	private static function unwrapped( array $replacements ): array {
 		foreach ( $replacements as $placeholder => $value ) {
@@ -217,6 +227,7 @@ final class Processor {
 	 * Whether everything went in.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function is_complete(): bool {
 		return [] === $this->problems;
@@ -226,6 +237,7 @@ final class Processor {
 	 * What went wrong, by tag.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	public function problems(): array {
 		return $this->problems;
@@ -239,6 +251,7 @@ final class Processor {
 	 * a typo and the usual symptom is a gap in the sentence.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	public function unknown(): array {
 		return $this->unknown;
@@ -251,6 +264,7 @@ final class Processor {
 	 * @param mixed $data Whatever the email is about.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function one( Tag $tag, mixed $data ): string {
 		$rendered = $tag->render( $data );
@@ -293,6 +307,7 @@ final class Processor {
 	 * @param string $content The email.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	private function used_in( string $content ): array {
 		if ( ! preg_match_all( '/\{([a-z0-9_]+)\}/i', $content, $found ) ) {

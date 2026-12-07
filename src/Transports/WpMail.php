@@ -30,13 +30,17 @@ use WP_Error;
  * And when the send fails, the reason PHPMailer gave is kept: wp_mail()
  * returns false and says why only to whoever is listening for
  * `wp_mail_failed`.
+ *
+ * @since 1.0.0
  */
 final class WpMail implements Transport {
 
 	/**
-	 * Construct.
+	 * Send through wp_mail(), with or without the plain-text part.
 	 *
 	 * @param bool $text Whether to send the plain-text part beside the HTML.
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct( private bool $text = true ) {}
 
@@ -46,6 +50,7 @@ final class WpMail implements Transport {
 	 * @param Message $message The finished email.
 	 *
 	 * @return Result
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function send( Message $message ): Result {
@@ -89,6 +94,7 @@ final class WpMail implements Transport {
 	 * Its name.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function name(): string {

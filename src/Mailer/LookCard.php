@@ -38,13 +38,17 @@ use SugarCommerce\Plugin\Assets;
  *         'endpoint'      => fn() => rest_url( ... ), // the field kit's action route
  *         'preview_email' => 'receipt',               // what is drawn under it
  *     ],
+ *
+ * @since 1.0.0
  */
 final class LookCard {
 
 	/**
-	 * Construct.
+	 * Give the card its mailer.
 	 *
 	 * @param Mailer $mailer The mailer.
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct( private Mailer $mailer ) {}
 
@@ -52,6 +56,7 @@ final class LookCard {
 	 * The name of the action the card's preview calls.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function action(): string {
 		return (string) ( $this->config()['action'] ?? $this->mailer->hook( 'email_look_preview' ) );
@@ -61,6 +66,7 @@ final class LookCard {
 	 * The card.
 	 *
 	 * @return array<string, array<string, mixed>> Sections, by key.
+	 * @since 1.0.0
 	 */
 	public function sections(): array {
 		$config = $this->config();
@@ -82,6 +88,7 @@ final class LookCard {
 	 * The card's controls.
 	 *
 	 * @return array<string, array<string, mixed>> Fields, by setting.
+	 * @since 1.0.0
 	 */
 	public function fields(): array {
 		$this->mailer->ready();
@@ -186,6 +193,7 @@ final class LookCard {
 	 *                                      a `look_` name.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	public function preview( array $payload ): array {
 		$this->mailer->ready();
@@ -213,6 +221,7 @@ final class LookCard {
 	 * Load the card's script and stylesheet on the settings screen.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function assets(): void {
 		if ( ! $this->on_screen() ) {
@@ -227,6 +236,7 @@ final class LookCard {
 	 * The email drawn under the card.
 	 *
 	 * @return string The one named, or the first registered.
+	 * @since 1.0.0
 	 */
 	public function preview_email(): string {
 		$named = (string) ( $this->config()['preview_email'] ?? '' );
@@ -242,6 +252,7 @@ final class LookCard {
 	 * are saved under -- the plugin's keys -- travel with it.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function frame(): string {
 		$store    = $this->mailer->store();
@@ -279,6 +290,7 @@ final class LookCard {
 	 * each (in its tooltip) and a small picture of it.
 	 *
 	 * @return array<string, array<string, string>> By name.
+	 * @since 1.0.0
 	 */
 	private function designs(): array {
 		$designs = [];
@@ -304,6 +316,7 @@ final class LookCard {
 	 * @param string $name The design.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function thumbnail( string $name ): string {
 		return sprintf(
@@ -323,6 +336,7 @@ final class LookCard {
 	 * Whether this is the screen the card is on.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private function on_screen(): bool {
 		$screen = $this->config()['screen'] ?? '';
@@ -341,6 +355,7 @@ final class LookCard {
 	 * The card's configuration, with what it assumes.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	private function config(): array {
 		return array_merge(
@@ -357,6 +372,7 @@ final class LookCard {
 	 * to a PNG copy where there is one.
 	 *
 	 * @return string Markup; empty for any other logo.
+	 * @since 1.0.0
 	 */
 	private function svg_warning(): string {
 		$look = $this->mailer->look();

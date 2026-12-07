@@ -23,6 +23,8 @@ namespace SugarCommerce\Emails\Models;
  *
  * Attachments are paths, as wp_mail() takes them. A transport that sends
  * through an API reads the files itself.
+ *
+ * @since 1.0.0
  */
 final class Message {
 
@@ -34,7 +36,8 @@ final class Message {
 	public readonly string $text;
 
 	/**
-	 * Construct.
+	 * Hold a finished email, working out its plain-text part from the HTML
+	 * when none is given.
 	 *
 	 * @param string[]              $to            Who it goes to.
 	 * @param string                $subject       What it is about, on one line.
@@ -57,6 +60,8 @@ final class Message {
 	 * @param string                $tag           What kind of email it is, for
 	 *                                             the provider's reports:
 	 *                                             `receipt`. Postmark's Tag.
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct(
 		public readonly array $to,
@@ -84,6 +89,7 @@ final class Message {
 	 *                                      `subject`, `headers` and so on.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public function with( array $changes ): self {
 		$now = get_object_vars( $this );
@@ -103,6 +109,7 @@ final class Message {
 	 * @param string $charset The character set the HTML is in.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	public function lines( string $charset = 'UTF-8' ): array {
 		$lines = [ 'Content-Type: text/html; charset=' . $charset ];
@@ -144,6 +151,7 @@ final class Message {
 	 * @param string $name  Their name.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function address( string $email, string $name = '' ): string {
 		return Address::format( $email, $name );
@@ -162,6 +170,7 @@ final class Message {
 	 * @param string $html The email.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function text_of( string $html ): string {
 		if ( '' === trim( $html ) ) {

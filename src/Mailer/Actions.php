@@ -29,6 +29,8 @@ use WP_Error;
  *
  * Each returns a callable given the editor's inputs and returning what the
  * settings screen shows: `success`, `message`, and for a preview `data.html`.
+ *
+ * @since 1.0.0
  */
 final class Actions {
 
@@ -41,9 +43,11 @@ final class Actions {
 	public const array LOOK = [ 'template', 'color', 'logo', 'logo_height', 'footer' ];
 
 	/**
-	 * Construct.
+	 * Give the buttons their mailer.
 	 *
 	 * @param Mailer $mailer The mailer.
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct( private Mailer $mailer ) {}
 
@@ -53,6 +57,7 @@ final class Actions {
 	 * @param string $id The email.
 	 *
 	 * @return callable
+	 * @since 1.0.0
 	 */
 	public function preview( string $id ): callable {
 		$mailer = $this->mailer;
@@ -90,6 +95,7 @@ final class Actions {
 	 * @param string $id The email.
 	 *
 	 * @return callable
+	 * @since 1.0.0
 	 */
 	public function test( string $id ): callable {
 		$mailer = $this->mailer;
@@ -150,6 +156,7 @@ final class Actions {
 	 *                       it is previewed as.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function frame( string $html, string $scheme = 'light' ): string {
 		// Light, unless asked: the admin's own dark mode is not the mail
@@ -180,6 +187,7 @@ final class Actions {
 	 * @param array<string, mixed> $payload The editor's inputs.
 	 *
 	 * @return array<string, mixed> Any of `subject`, `content`, `context`.
+	 * @since 1.0.0
 	 */
 	public function overrides( array $payload ): array {
 		$overrides = [];
@@ -220,6 +228,7 @@ final class Actions {
 	 * @param array<string, mixed> $payload The inputs.
 	 *
 	 * @return array<string, mixed> For Look::trying().
+	 * @since 1.0.0
 	 */
 	public function look( array $payload ): array {
 		$look = [];
@@ -251,6 +260,7 @@ final class Actions {
 	 * @param array<string, mixed> $overrides What the editor holds.
 	 *
 	 * @return true|WP_Error
+	 * @since 1.0.0
 	 */
 	private function send_sample( string $id, string $to, array $overrides ): true|WP_Error {
 		$html = Emails::preview( $this->mailer->group(), $id, $overrides );

@@ -27,6 +27,8 @@ use WP_Error;
  * Which is the arrangement worth having, because it means the plugin author
  * writes the email once and the site owner edits it without either of them
  * having to know about the other.
+ *
+ * @since 1.0.0
  */
 final class Emails {
 
@@ -45,6 +47,7 @@ final class Emails {
 	 * @param array<string, mixed> $config Its configuration.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function add( string $group, string $name, array $config ): bool {
 		$group = sanitize_key( $group );
@@ -88,6 +91,7 @@ final class Emails {
 	 * @param string $name  Its name.
 	 *
 	 * @return array<string, mixed>|null
+	 * @since 1.0.0
 	 */
 	public static function get( string $group, string $name ): ?array {
 		return self::$emails[ sanitize_key( $group ) ][ sanitize_key( $name ) ] ?? null;
@@ -99,6 +103,7 @@ final class Emails {
 	 * @param string $group The group.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	public static function group( string $group ): array {
 		return self::$emails[ sanitize_key( $group ) ] ?? [];
@@ -112,6 +117,7 @@ final class Emails {
 	 * @param array<string, mixed> $overrides to, subject, content, context, data.
 	 *
 	 * @return Email|WP_Error
+	 * @since 1.0.0
 	 */
 	public static function compose( string $group, string $name, array $overrides = [] ): Email|WP_Error {
 		$config = self::get( $group, $name );
@@ -131,6 +137,7 @@ final class Emails {
 	 * @param array<string, mixed> $overrides to, subject, content, context, data.
 	 *
 	 * @return true|WP_Error
+	 * @since 1.0.0
 	 */
 	public static function send( string $group, string $name, array $overrides = [] ): true|WP_Error {
 		$config = self::get( $group, $name );
@@ -159,6 +166,7 @@ final class Emails {
 	 * @param array<string, mixed> $overrides Anything to change first.
 	 *
 	 * @return string|WP_Error
+	 * @since 1.0.0
 	 */
 	public static function preview( string $group, string $name, array $overrides = [] ): string|WP_Error {
 		$email = self::compose( $group, $name, $overrides );
@@ -173,6 +181,7 @@ final class Emails {
 	 * @param string $name  Its name.
 	 *
 	 * @return bool Whether there was one.
+	 * @since 1.0.0
 	 */
 	public static function remove( string $group, string $name ): bool {
 		$group = sanitize_key( $group );
@@ -193,6 +202,7 @@ final class Emails {
 	 * @param string $group The group, or empty for all.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function forget( string $group = '' ): void {
 		if ( '' === $group ) {
@@ -215,6 +225,7 @@ final class Emails {
 	 * @param array<string, mixed> $config The registered email.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	private static function settings( array $config ): array {
 		return is_callable( $config['settings'] ) ? (array) call_user_func( $config['settings'] ) : [];
@@ -228,6 +239,7 @@ final class Emails {
 	 * @param array<string, mixed> $overrides to, subject, content, context, data.
 	 *
 	 * @return Email
+	 * @since 1.0.0
 	 */
 	private static function build( array $config, array $settings, array $overrides ): Email {
 		// The site owner's version wins over the plugin author's default, and
@@ -268,6 +280,7 @@ final class Emails {
 	 * @param string $name  Its name.
 	 *
 	 * @return WP_Error
+	 * @since 1.0.0
 	 */
 	private static function unknown( string $group, string $name ): WP_Error {
 		return new WP_Error(

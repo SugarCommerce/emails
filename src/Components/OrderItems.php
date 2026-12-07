@@ -36,6 +36,8 @@ use SugarCommerce\Plugin\Build;
  *
  * Every word in it can be replaced through `labels`, so a receipt in German
  * has no English left in it. Its colours are the design's (Palette).
+ *
+ * @since 1.0.0
  */
 class OrderItems extends Component {
 
@@ -88,6 +90,7 @@ class OrderItems extends Component {
 	 * }
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public static function render( array $args = [] ): string {
@@ -136,6 +139,7 @@ class OrderItems extends Component {
 	 * @param array<string, mixed> $args What render() was given.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function heading( array $args ): string {
 		$title     = trim( (string) ( $args['title'] ?? '' ) );
@@ -164,6 +168,7 @@ class OrderItems extends Component {
 	 * @param array<string, string> $label    The words.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function item( array $item, int $quantity, string $amount, array $label ): string {
 		$under = array_filter(
@@ -222,6 +227,7 @@ class OrderItems extends Component {
 	 * @param array<string, string> $label The words.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function sums( array $args, ?int $sum, callable $money, array $label ): string {
 		$rows = $args['rows'] ?? null;
@@ -284,6 +290,7 @@ class OrderItems extends Component {
 	 * @param array<string, mixed> $args What render() was given.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function meta( array $args ): string {
 		$html  = '';
@@ -318,6 +325,7 @@ class OrderItems extends Component {
 	 * @param array<string, mixed> $args What render() was given.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function note( array $args ): string {
 		$lines = array_filter( array_map( 'trim', array_map( 'strval', array_filter( (array) ( $args['note'] ?? [] ), 'is_scalar' ) ) ), 'strlen' );
@@ -343,6 +351,7 @@ class OrderItems extends Component {
 	 * @param mixed  $format   The plugin's own formatter, if it has one.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function amount( mixed $amount, string $currency, mixed $format = null ): string {
 		if ( ! is_int( $amount ) ) {
@@ -379,6 +388,7 @@ class OrderItems extends Component {
 	 * @param string $currency The currency code.
 	 *
 	 * @return int
+	 * @since 1.0.0
 	 */
 	private static function decimals( string $currency ): int {
 		$code = strtolower( trim( $currency ) );
@@ -405,6 +415,7 @@ class OrderItems extends Component {
 	 * @param bool   $first  Whether it is the first, with room above it.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function row( string $part, string $label, string $value, bool $strong, bool $first ): string {
 		$top    = $strong ? 'padding-top: 10px; border-top: 1px solid ' . self::color( 'line' ) . ';' : 'padding-top: ' . ( $first ? '14px' : '3px' ) . ';';
@@ -439,6 +450,7 @@ class OrderItems extends Component {
 	 * The words in the table.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	private static function labels(): array {
 		return [

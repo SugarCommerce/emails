@@ -29,6 +29,8 @@ use SugarCommerce\Emails\Abstracts\Component;
  * it. `secondary` is an outline in the design's hairline colour, for the
  * second thing an email offers. `small` is a quieter outlined button for a
  * row of several, such as one per file.
+ *
+ * @since 1.0.0
  */
 class Button extends Component {
 
@@ -49,6 +51,7 @@ class Button extends Component {
 	 * }
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public static function render( array $args = [] ): string {
@@ -86,6 +89,7 @@ class Button extends Component {
 	 * @param string               $text The words on it.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function button( array $args, string $text ): string {
 		$style = (string) ( $args['style'] ?? 'primary' );
@@ -128,6 +132,7 @@ class Button extends Component {
 	 * string rather than an array: the words on it.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public static function primary_key(): string {

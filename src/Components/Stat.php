@@ -84,6 +84,7 @@ class Stat extends Component {
 	 * The figure's main argument, for a tag that returns only a string.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public static function primary_key(): string {
@@ -96,6 +97,7 @@ class Stat extends Component {
 	 * @param array $args The stat's arguments.
 	 *
 	 * @return string Empty for no change to give.
+	 * @since 1.0.0
 	 */
 	private static function chip( array $args ): string {
 		$change = $args['change'] ?? null;
@@ -129,6 +131,7 @@ class Stat extends Component {
 	 * @param string $text The words.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function quiet( string $css, string $text ): string {
 		return sprintf(

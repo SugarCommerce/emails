@@ -26,6 +26,8 @@ use SugarCommerce\Emails\Mailer;
  * most plugins keep. A plugin whose settings screen reads and writes them
  * some other way -- encrypted fields, its own filters -- hands over the
  * callables that do it.
+ *
+ * @since 1.0.0
  */
 final class Store {
 
@@ -62,9 +64,11 @@ final class Store {
 	public const array OPTIONAL = [ 'reply_to', 'admin_email', 'business_name' ];
 
 	/**
-	 * Construct.
+	 * Give the store its mailer.
 	 *
 	 * @param Mailer $mailer The mailer.
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct( private Mailer $mailer ) {}
 
@@ -74,6 +78,7 @@ final class Store {
 	 * @param string $part A key of self::PREFIXED, or of self::OPTIONAL.
 	 *
 	 * @return string Empty for an optional part the plugin gave no key.
+	 * @since 1.0.0
 	 */
 	public function key( string $part ): string {
 		$given = $this->mailer->config( 'keys', [] )[ $part ] ?? null;
@@ -92,6 +97,7 @@ final class Store {
 	 * @param string $id The email.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function email_key( string $id ): string {
 		return $this->prefix() . $id;
@@ -101,6 +107,7 @@ final class Store {
 	 * Every key, by part, and every email's.
 	 *
 	 * @return array{parts: array<string, string>, emails: array<string, string>}
+	 * @since 1.0.0
 	 */
 	public function keys(): array {
 		$parts = [];
@@ -122,6 +129,7 @@ final class Store {
 	 * Every setting, as stored.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	public function all(): array {
 		$read = $this->mailer->config( 'settings' );
@@ -139,6 +147,7 @@ final class Store {
 	 * @param mixed  $fallback What a setting with no value is.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	public function get( string $key, mixed $fallback = null ): mixed {
 		if ( '' === $key ) {
@@ -159,6 +168,7 @@ final class Store {
 	 * @param mixed  $value Its new value.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function set( string $key, mixed $value ): bool {
 		if ( '' === $key ) {
@@ -191,6 +201,7 @@ final class Store {
 	 * @param string $setting The setting.
 	 *
 	 * @return array<string, mixed>|null
+	 * @since 1.0.0
 	 */
 	public function saved( string $setting ): ?array {
 		$saved = $this->all()[ $setting ] ?? null;
@@ -202,6 +213,7 @@ final class Store {
 	 * The key prefix.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function prefix(): string {
 		return (string) $this->mailer->config( 'key_prefix', '' );
