@@ -16,8 +16,6 @@ use SugarCommerce\Emails\Utils\Runtime;
 use SugarCommerce\Text\Text;
 
 /**
- * Class Templates
- *
  * Manages email templates loaded from files with theme override support.
  *
  * @since 1.0.0
