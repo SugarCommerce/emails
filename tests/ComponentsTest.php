@@ -129,6 +129,21 @@ final class ComponentsTest extends TestCase {
 	}
 
 	/**
+	 * A value of several lines -- a bank's address -- is drawn on its
+	 * lines, each escaped, blank ones dropped, nowrap or not.
+	 */
+	public function test_a_key_value_list_draws_a_value_on_its_lines(): void {
+		$html = KeyValueList::render(
+			[
+				'items'  => [ 'Bank address' => "1 Churchill Place\r\n\nLondon <E14 5HP>\n" ],
+				'nowrap' => true,
+			]
+		);
+
+		$this->assertStringContainsString( 'white-space: nowrap;">1 Churchill Place<br>London &lt;E14 5HP&gt;</td>', $html );
+	}
+
+	/**
 	 * Reset the stubbed globals and the registries.
 	 */
 	protected function setUp(): void {

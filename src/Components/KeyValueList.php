@@ -33,6 +33,8 @@ class KeyValueList extends Component {
 	 * @type string $title  A heading over the pairs, such as "Top products".
 	 * @type bool   $nowrap Keep each value on one line, for figures that
 	 *                      read wrongly split ("£698.60 · 14 sold").
+	 *                      A value of several lines (an address) is
+	 *                      drawn on its lines either way.
 	 *                      }
 	 *
 	 * @return string Key-value list HTML
@@ -69,7 +71,7 @@ class KeyValueList extends Component {
 				self::color( 'line' ),
 				esc_html( (string) $key ),
 				self::color( 'heading' ),
-				esc_html( (string) $value ),
+				self::lines( (string) $value ),
 				$nowrap
 			);
 		}
@@ -77,5 +79,20 @@ class KeyValueList extends Component {
 		$html .= '</table>';
 
 		return $html;
+	}
+
+	/**
+	 * A value escaped, each of its lines on a line of its own: an address
+	 * typed in a box, read as it was written.
+	 *
+	 * @param string $value Plain text.
+	 *
+	 * @return string
+	 */
+	private static function lines( string $value ): string {
+		$lines = preg_split( '/\R/u', trim( $value ) );
+		$lines = array_filter( array_map( 'trim', is_array( $lines ) ? $lines : [ $value ] ), 'strlen' );
+
+		return implode( '<br>', array_map( 'esc_html', $lines ) );
 	}
 }

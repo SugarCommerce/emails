@@ -64,7 +64,7 @@ ones. `Tags::for_editor( [ 'shop' ] )` is the list an `email_editor` field's Add
 
 Twelve, by type: `button` (`text`, `url`, `style` -- `primary`, `secondary` or `small` -- and `note`), `alert`
 (`message`, `type` -- `info`, `success`, `warning` or `error` -- optional bold `title`), `table`, `key_value_list`
-(`items`, optional `title` over them and `nowrap` values), `stat`, `order_items`, `downloads_list`, `code_block`,
+(`items`, optional `title` over them and `nowrap` values; a value of several lines is drawn on them), `stat`, `order_items`, `downloads_list`, `code_block`,
 `addresses`, `coupon`, `divider` and `spacer`.
 
 ```php
