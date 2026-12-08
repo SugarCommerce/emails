@@ -491,8 +491,9 @@ final class Registry {
 
 				// Where the site's own copy of this email comes from. The
 				// registered subject and body are the defaults; whatever
-				// the site owner writes on its panel replaces them.
-				'settings'    => static fn (): array => $sender->stored( $id ),
+				// the site owner writes on its panel replaces them. Handed
+				// what the email is about, for its footer's links.
+				'settings'    => static fn ( mixed $about = null ): array => $sender->stored( $id, $about ),
 			]
 		);
 	}

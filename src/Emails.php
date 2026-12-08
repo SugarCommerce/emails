@@ -126,7 +126,7 @@ final class Emails {
 			return self::unknown( $group, $name );
 		}
 
-		return self::build( $config, self::settings( $config ), $overrides );
+		return self::build( $config, self::settings( $config, $overrides ), $overrides );
 	}
 
 	/**
@@ -146,7 +146,7 @@ final class Emails {
 			return self::unknown( $group, $name );
 		}
 
-		$settings = self::settings( $config );
+		$settings = self::settings( $config, $overrides );
 
 		// Turned off by the site owner. Not an error — it is a setting, and
 		// reporting it as a failure would fill a log with somebody's
@@ -222,13 +222,18 @@ final class Emails {
 	 * a callback that reads an option and something for one that runs a
 	 * query.
 	 *
-	 * @param array<string, mixed> $config The registered email.
+	 * The callback is handed what the email is about (`data`), or null for
+	 * a preview of none: what is drawn around the words can depend on it
+	 * -- a link in the footer to the site the buyer came from.
+	 *
+	 * @param array<string, mixed> $config    The registered email.
+	 * @param array<string, mixed> $overrides What the call gave: `data`.
 	 *
 	 * @return array<string, mixed>
 	 * @since 1.0.0
 	 */
-	private static function settings( array $config ): array {
-		return is_callable( $config['settings'] ) ? (array) call_user_func( $config['settings'] ) : [];
+	private static function settings( array $config, array $overrides = [] ): array {
+		return is_callable( $config['settings'] ) ? (array) call_user_func( $config['settings'], $overrides['data'] ?? null ) : [];
 	}
 
 	/**

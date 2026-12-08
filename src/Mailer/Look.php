@@ -294,12 +294,14 @@ final class Look {
 	 *     $look = $mailer->look()->settings();
 	 *     Email::make()->template( $look['template'] )->context( $look['context'] );
 	 *
-	 * @param string $id The email, or empty for the look on its own.
+	 * @param string $id    The email, or empty for the look on its own.
+	 * @param mixed  $about What the email is about, handed to the footer's
+	 *                      links; null for none.
 	 *
 	 * @return array{template: string, context: array<string, string>}
 	 * @since 1.0.0
 	 */
-	public function settings( string $id = '' ): array {
+	public function settings( string $id = '', mixed $about = null ): array {
 		$brand = $this->brand( $id );
 		$lines = array_filter( array_map( 'trim', explode( "\n", (string) $brand['footer'] ) ), 'strlen' );
 		$file  = $this->templates()[ (string) $brand['template'] ]['file'] ?? '';
@@ -340,7 +342,7 @@ final class Look {
 				// The plugin's own links above it -- a way back to the
 				// buyer's account, where to write for help -- for this
 				// email (`footer_links`).
-				'footer_links'  => $this->links( $id ),
+				'footer_links'  => $this->links( $id, $about ),
 			],
 		];
 	}
@@ -349,18 +351,20 @@ final class Look {
 	 * The links a plugin puts in the footer of one email, drawn.
 	 *
 	 * Given by the mailer's `footer_links`, a callable handed the email's
-	 * id that returns `[ 'words' => 'url' ]` -- `mailto:` and `https:`
-	 * both -- or nothing for an email that should have none, such as one to
-	 * the site itself.
+	 * id and what it is about (null for a preview of nothing, or the look
+	 * on its own) that returns `[ 'words' => 'url' ]` -- `mailto:` and
+	 * `https:` both -- or nothing for an email that should have none, such
+	 * as one to the site itself.
 	 *
-	 * @param string $id The email; empty for the look on its own.
+	 * @param string $id    The email; empty for the look on its own.
+	 * @param mixed  $about What it is about: a record, an id, or null.
 	 *
 	 * @return string Markup; empty for none.
 	 * @since 1.0.0
 	 */
-	private function links( string $id ): string {
+	private function links( string $id, mixed $about = null ): string {
 		$given = $this->mailer->config( 'footer_links' );
-		$links = is_callable( $given ) ? (array) $given( $id ) : [];
+		$links = is_callable( $given ) ? (array) $given( $id, $about ) : [];
 		$drawn = [];
 
 		foreach ( $links as $words => $url ) {

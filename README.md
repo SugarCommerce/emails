@@ -190,8 +190,9 @@ An email can be registered with a `heading` and a `subtitle` (the line under it)
 boxes on its panel, left empty for the registered wording. An SVG logo is warned about on the Look card (Gmail and
 Outlook do not draw one); `logo_png_url`, a callable returning an address, adds "Make a PNG copy" where the server's
 Imagick can read SVG (`Look::png_copy()` makes it).
-`footer_links`, a callable given an email's id that returns `[ 'words' => 'url' ]`, puts links over the footer of the
-emails it gives them to -- a way back to the buyer's account, where to write -- and none on one to the site.
+`footer_links`, a callable given an email's id and what it is about (the record, or null for a preview of none) that
+returns `[ 'words' => 'url' ]`, puts links over the footer of the emails it gives them to -- a way back to the buyer's
+account (on the site they bought on), where to write -- and none on one to the site.
 
 Built-in tags and emails are registered on `init` (or by whoever asks first); another plugin adds its own on
 `myshop_register_email_tags` and `myshop_register_emails`, or earlier -- an early registration waits and replaces a

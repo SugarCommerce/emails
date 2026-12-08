@@ -115,13 +115,15 @@ trait Settings {
 	 * Whether an email goes is decided in send(), so that a test can still
 	 * be sent from one that is switched off.
 	 *
-	 * @param string $id The email.
+	 * @param string $id    The email.
+	 * @param mixed  $about What it is about, for the footer's links; null
+	 *                      for none.
 	 *
 	 * @return array<string, mixed> `template` and `context` always; `to`,
 	 *                              `subject` and `content` when written.
 	 * @since 1.0.0
 	 */
-	public function stored( string $id ): array {
+	public function stored( string $id, mixed $about = null ): array {
 		$email = $this->mailer->registry()->get( $id );
 
 		if ( null === $email ) {
@@ -131,7 +133,7 @@ trait Settings {
 		// The look first: the design the email is drawn in and the colour,
 		// logo and footer the design is filled in with. The same for every
 		// way an email is built, so a preview is what is sent.
-		$stored = $this->mailer->look()->settings( $id );
+		$stored = $this->mailer->look()->settings( $id, $about );
 		$saved  = $this->mailer->store()->saved( (string) $email['setting'] );
 
 		if ( null === $saved ) {

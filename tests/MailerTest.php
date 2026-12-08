@@ -840,6 +840,32 @@ final class MailerTest extends TestCase {
 	}
 
 	/**
+	 * The footer's links are handed what the email is about, so a link can
+	 * follow the record -- to the site the buyer came from; null for the
+	 * look on its own.
+	 */
+	public function test_footer_links_are_handed_the_record(): void {
+		$handed = [];
+		$mailer = $this->mailer(
+			null,
+			[
+				'footer_links' => static function ( string $id, mixed $about = null ) use ( &$handed ): array {
+					$handed[] = $about;
+
+					return is_object( $about ) ? [ 'Your account' => 'https://store.example.com/account/' . $about->id ] : [ 'Your account' => 'https://example.org/account' ];
+				},
+			]
+		);
+
+		$this->assertStringContainsString( 'href="https://example.org/account"', $mailer->look()->settings( 'receipt' )['context']['footer_links'] );
+
+		$mailer->send( 'receipt', 5 );
+
+		$this->assertSame( $this->orders[5], end( $handed ) );
+		$this->assertStringContainsString( 'href="https://store.example.com/account/5"', (string) $this->last_mail()['message'] );
+	}
+
+	/**
 	 * An email registered with a line under its heading has it, its tags
 	 * filled in; one without has no empty line there.
 	 */

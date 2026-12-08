@@ -140,8 +140,8 @@ final class Mailer {
 		// it. `{year}` and `{site_name}` when left out.
 		'fill_footer'     => null,
 
-		// Links above the footer, for one email: given its id, returns
-		// `[ 'words' => 'url' ]`. See Look::settings().
+		// Links above the footer, for one email: given its id and what it
+		// is about, returns `[ 'words' => 'url' ]`. See Look::settings().
 		'footer_links'    => null,
 
 		// The address that makes a PNG copy of an SVG logo, for the Look
