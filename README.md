@@ -334,7 +334,7 @@ A Strauss prefix that itself starts `SugarCommerce\` keeps all its segments -- `
 ## Requirements
 
 * PHP 8.3 or later
-* WordPress 7.1 or later
+* WordPress 7.2 or later
 * `sugarcommerce/text` (colour, labels) and `sugarcommerce/plugin` (the look card's asset URLs)
 
 ## License
