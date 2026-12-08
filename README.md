@@ -262,8 +262,8 @@ when the plugin gives it, or else the active theme's accent -- its theme.json pa
 one. The footer is what is typed in its box; left empty it is `default_footer` (shown in the box as its placeholder),
 and no footer when the plugin gives none. A heading alignment or a footer switch saved before is not read.
 
-**The settings screen.** `$mailer->fields()` is one `email_editor` field per email for wp-register-setting-fields and
-wp-field-kit, folded to a header that says whether it is on, when it is sent (its `description`, best begun "When
+**The settings screen.** `$mailer->fields()` is one `email_editor` field per email for sugarcommerce/settings and
+sugarcommerce/fields, folded to a header that says whether it is on, when it is sent (its `description`, best begun "When
 …") and who it goes to: a `to` pill of a kind the field kit draws by meaning -- `site` ("To you", the label
 `to_admin`), `customer` (`to_customer`), and for an email to the site with an address in its Send to box, that address.
 `$mailer->panels()->header( $email )` is that header for an email that draws its own panel; `$mailer->look_card()->sections()` and `->fields()` are the Look card: a picture and a name for each design (what it
