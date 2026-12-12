@@ -17,6 +17,7 @@ use SugarCommerce\Emails\Emails;
 use SugarCommerce\Emails\Mailer;
 use SugarCommerce\Emails\Traits\Sender\Addresses;
 use SugarCommerce\Emails\Traits\Sender\Settings;
+use SugarCommerce\Support\Arr;
 use WP_Error;
 
 /**
@@ -176,7 +177,7 @@ final class Sender {
 	 * @since 1.0.0
 	 */
 	public function deliver( string $id, array $overrides ): true|WP_Error {
-		$email = Emails::compose( $this->mailer->group(), $id, array_diff_key( $overrides, array_flip( self::EXTRAS ) ) );
+		$email = Emails::compose( $this->mailer->group(), $id, Arr::except( $overrides, self::EXTRAS ) );
 
 		if ( is_wp_error( $email ) ) {
 			return $email;
