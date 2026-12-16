@@ -74,11 +74,17 @@ trait Rendering {
 		$unknown   = array_merge( $unknown, $processor->unknown() );
 
 		// The heading too, as words: a summary's says which period it is.
-		// And the line under it.
-		$title    = $this->titled( fn( string $tag ): string => $processor->plain( $tag, $this->data ) );
-		$problems = array_merge( $problems, $processor->problems() );
-		$subtitle = $this->titled( fn( string $tag ): string => $processor->plain( $tag, $this->data ), 'subtitle' );
-		$problems = array_merge( $problems, $processor->problems() );
+		// And the line under it. Each tag is a run of its own, so what one
+		// could not do is kept before the next starts.
+		$fill = function ( string $tag ) use ( $processor, &$problems ): string {
+			$value    = $processor->plain( $tag, $this->data );
+			$problems = array_merge( $problems, $processor->problems() );
+
+			return $value;
+		};
+
+		$title    = $this->titled( $fill );
+		$subtitle = $this->titled( $fill, 'subtitle' );
 
 		$body = $processor->process( $this->content, $this->data );
 

@@ -273,6 +273,33 @@ final class DeliveryTest extends TestCase {
 		$this->assertMatchesRegularExpression( '/<body[^>]*><div style="display:none;[^"]*">Hello Tom &amp; &lt;Jerry&gt; there&#847;/', $html );
 	}
 
+	/**
+	 * Each tag in the heading is filled in on its own, and each run starts a
+	 * fresh report: only the last tag's failure was kept, so an email with
+	 * half its heading missing was sent as if it were whole.
+	 */
+	public function test_a_heading_tag_that_fails_is_reported_wherever_it_stands(): void {
+		Tags::add( 'shop', 'good', [ 'callback' => static fn(): string => 'Shop' ] );
+		Tags::add(
+			'shop',
+			'bad',
+			[
+				'callback' => static function (): string {
+					throw new \RuntimeException( 'No connection' );
+				},
+			]
+		);
+
+		foreach ( [ 'title', 'subtitle' ] as $part ) {
+			foreach ( [ '{bad} for {good}', '{good} for {bad}' ] as $heading ) {
+				$email = $this->email()->tags( 'shop' )->context( [ $part => $heading ] );
+				$email->html();
+
+				$this->assertCount( 1, $email->problems(), "$part: $heading" );
+			}
+		}
+	}
+
 	public function test_no_preheader_adds_nothing(): void {
 		$this->assertStringNotContainsString( 'display:none;font-size:1px', $this->email()->html() );
 	}
