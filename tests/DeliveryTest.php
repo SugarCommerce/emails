@@ -300,6 +300,13 @@ final class DeliveryTest extends TestCase {
 		}
 	}
 
+	public function test_a_preheader_with_money_in_it_is_shown_as_written(): void {
+		$html = $this->email()->preheader( 'Your $25.00 refund \\0 is on its way' )->html();
+
+		$this->assertStringContainsString( '">Your $25.00 refund \\0 is on its way&#847;', $html );
+		$this->assertSame( 1, substr_count( $html, '<body' ) );
+	}
+
 	public function test_no_preheader_adds_nothing(): void {
 		$this->assertStringNotContainsString( 'display:none;font-size:1px', $this->email()->html() );
 	}

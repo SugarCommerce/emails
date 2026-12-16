@@ -276,7 +276,9 @@ trait Rendering {
 			str_repeat( '&#847;&zwnj;&nbsp;', 40 )
 		);
 
-		$with = (string) preg_replace( '/<body\b[^>]*>/i', '$0' . $hidden, $html, 1, $count );
+		// A callback, not a replacement string: in one of those the "$25" of
+		// "$25.00" is a group, and it is gone.
+		$with = (string) preg_replace_callback( '/<body\b[^>]*>/i', static fn( array $body ): string => $body[0] . $hidden, $html, 1, $count );
 
 		return $count > 0 ? $with : $hidden . $html;
 	}
