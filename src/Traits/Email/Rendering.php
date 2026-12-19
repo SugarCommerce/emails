@@ -17,7 +17,7 @@ use SugarCommerce\Emails\Render\Processor;
 use SugarCommerce\Emails\Tags;
 use SugarCommerce\Emails\Templates;
 use SugarCommerce\Support\Site;
-use SugarCommerce\Text\Display\Color;
+use SugarCommerce\Display\Color;
 
 /**
  * Rendering: the email as the HTML a mail client is sent.

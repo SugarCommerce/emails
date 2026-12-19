@@ -166,7 +166,7 @@ Finding the theme's file is core's `locate_template()`; the file is read as mark
 the shipped design is used.
 
 One colour draws the email: `color_primary`. The words on it and the links beside it follow unless given
-(`color_on_primary`, `color_link`): whether the colour is light is WCAG's contrast (`SugarCommerce\Text\Display\Color`),
+(`color_on_primary`, `color_link`): whether the colour is light is WCAG's contrast (`SugarCommerce\Display\Color`),
 and a light colour takes near-black words (`#111111`) and near-black links (`#1d2327`); a dark one takes white words and
 is its own link.
 
@@ -335,7 +335,7 @@ A Strauss prefix that itself starts `SugarCommerce\` keeps all its segments -- `
 
 * PHP 8.3 or later
 * WordPress 7.2 or later
-* `sugarcommerce/text` (colour, labels) and `sugarcommerce/plugin` (the look card's asset URLs)
+* `sugarcommerce/display` (colour), `sugarcommerce/text` (labels) and `sugarcommerce/plugin` (the look card's asset URLs)
 
 ## License
 

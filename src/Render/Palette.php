@@ -12,7 +12,7 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\Emails\Render;
 
-use SugarCommerce\Text\Display\Color;
+use SugarCommerce\Display\Color;
 use SugarCommerce\Emails\Utils\Runtime;
 
 /**
