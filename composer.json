@@ -1,7 +1,7 @@
 {
   "name": "sugarcommerce/emails",
   "description": "Emails a WordPress plugin sends and site owners can edit, preview and test.",
-  "homepage": "https://github.com/sugarcommerce/emails/",
+  "homepage": "https://github.com/SugarCommerce/emails",
   "type": "library",
   "license": "GPL-2.0-or-later",
   "authors": [
@@ -90,7 +90,7 @@
     "format:check": "phpcs --standard=phpcs-format.xml.dist"
   },
   "support": {
-    "issues": "https://github.com/sugarcommerce/emails/issues",
-    "source": "https://github.com/sugarcommerce/emails"
+    "issues": "https://github.com/SugarCommerce/emails/issues",
+    "source": "https://github.com/SugarCommerce/emails"
   }
 }
