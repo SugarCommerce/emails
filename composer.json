@@ -24,28 +24,7 @@
   "repositories": [
     {
       "type": "path",
-      "url": "../plugin",
-      "options": {
-        "symlink": false
-      }
-    },
-    {
-      "type": "path",
-      "url": "../text",
-      "options": {
-        "symlink": false
-      }
-    },
-    {
-      "type": "path",
-      "url": "../support",
-      "options": {
-        "symlink": false
-      }
-    },
-    {
-      "type": "path",
-      "url": "../display",
+      "url": "../*",
       "options": {
         "symlink": false
       }
