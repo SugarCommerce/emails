@@ -14,6 +14,7 @@ use SugarCommerce\Emails\Components\Alert;
 use SugarCommerce\Emails\Components\KeyValueList;
 use SugarCommerce\Emails\Components\OrderItems;
 use SugarCommerce\Emails\Components\Stat;
+use SugarCommerce\Emails\Components\Table;
 use SugarCommerce\Emails\Render\Components;
 use SugarCommerce\Emails\Render\Palette;
 
@@ -250,6 +251,33 @@ final class ComponentsTest extends TestCase {
 		$this->assertSame( 'KWD 12.345', OrderItems::amount( 12345, 'kwd' ) );
 		$this->assertSame( 'GBP 1,234.56', OrderItems::amount( 123456, 'gbp' ) );
 		$this->assertSame( 'XYZ 1.00', OrderItems::amount( 100, 'xyz' ) );
+	}
+
+	/**
+	 * A mail app in dark mode has a class to turn on everything drawn in a
+	 * colour of the light design: the words, the lines and the stripes.
+	 */
+	public function test_a_table_can_be_read_in_dark_mode(): void {
+		$html = Table::render(
+			[
+				'data'    => [ [ 'Product' ], [ 'Sampler Kit' ], [ 'Drum Machine' ] ],
+				'striped' => true,
+			]
+		);
+
+		$this->assertStringContainsString( '<th class="table-header-cell sce-heading sce-surface align-left sce-line"', $html );
+		$this->assertStringContainsString( '<td class="table-body-cell sce-text align-left sce-line"', $html );
+		$this->assertStringContainsString( '<tr class="table-body-row row-striped sce-surface"', $html );
+
+		$plain = Table::render(
+			[
+				'data'     => [ [ 'Product' ], [ 'Sampler Kit' ] ],
+				'bordered' => false,
+			]
+		);
+
+		$this->assertStringNotContainsString( 'sce-line', $plain );
+		$this->assertStringNotContainsString( 'sce-surface', $plain );
 	}
 
 	/**

@@ -69,7 +69,7 @@ class Table extends Component {
 
 			if ( $striped && ! $is_header && $row_index % 2 === 0 ) {
 				$row_bg = 'background: ' . self::color( 'surface' ) . ';';
-				$row_classes .= ' row-striped';
+				$row_classes .= ' row-striped sce-surface';
 			}
 
 			$html .= sprintf( '<tr class="%s" style="%s">', esc_attr( $row_classes ), $row_bg );
@@ -78,7 +78,11 @@ class Table extends Component {
 			foreach ( $row as $cell ) {
 				$tag = $is_header ? 'th' : 'td';
 
-				$cell_classes = $is_header ? 'table-header-cell' : 'table-body-cell';
+				$cell_classes = $is_header ? 'table-header-cell sce-heading' : 'table-body-cell sce-text';
+
+				if ( $is_header && $striped ) {
+					$cell_classes .= ' sce-surface';
+				}
 
 				// Base styles
 				$style = 'padding: 12px;';
@@ -92,6 +96,8 @@ class Table extends Component {
 
 				// Borders
 				if ( $bordered ) {
+					$cell_classes .= ' sce-line';
+
 					if ( $is_header ) {
 						$style .= ' border-bottom: 2px solid ' . self::color( 'line' ) . ';';
 					} else {
