@@ -11,6 +11,7 @@ namespace SugarCommerce\Emails\Tests;
 
 use PHPUnit\Framework\TestCase;
 use SugarCommerce\Emails\Components\Alert;
+use SugarCommerce\Emails\Components\Coupon;
 use SugarCommerce\Emails\Components\KeyValueList;
 use SugarCommerce\Emails\Components\OrderItems;
 use SugarCommerce\Emails\Components\Stat;
@@ -251,6 +252,37 @@ final class ComponentsTest extends TestCase {
 		$this->assertSame( 'KWD 12.345', OrderItems::amount( 12345, 'kwd' ) );
 		$this->assertSame( 'GBP 1,234.56', OrderItems::amount( 123456, 'gbp' ) );
 		$this->assertSame( 'XYZ 1.00', OrderItems::amount( 100, 'xyz' ) );
+	}
+
+	/**
+	 * A coupon's box, words and code each have the class a mail app in dark
+	 * mode recolours, so the code is not dark on dark; a colour asked for
+	 * is left alone.
+	 */
+	public function test_a_coupon_can_be_read_in_dark_mode(): void {
+		$drawn = Coupon::render(
+			[
+				'code'        => 'SAVE20',
+				'description' => '20% off',
+				'expiry'      => 'Until Friday',
+			]
+		);
+
+		$this->assertStringContainsString( 'class="component component-coupon sce-surface"', $drawn );
+		$this->assertStringContainsString( 'class="coupon-description sce-text"', $drawn );
+		$this->assertStringContainsString( 'class="coupon-code sce-card sce-heading"', $drawn );
+		$this->assertStringContainsString( 'class="coupon-expiry sce-muted"', $drawn );
+
+		$own = Coupon::render(
+			[
+				'code'       => 'SAVE20',
+				'background' => '#fff8e1',
+				'color'      => '#7c4a03',
+			]
+		);
+
+		$this->assertStringNotContainsString( 'sce-surface', $own );
+		$this->assertStringNotContainsString( 'sce-heading', $own );
 	}
 
 	/**

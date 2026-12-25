@@ -53,29 +53,34 @@ class Coupon extends Component {
 			return '';
 		}
 
+		// The classes a mail app in dark mode recolours, but for a colour
+		// that was asked for.
+		$box  = isset( $args['background'] ) ? '' : ' sce-surface';
+		$word = isset( $args['color'] ) ? '' : ' sce-heading';
+
 		$html = sprintf(
-			'<div class="component component-coupon" style="background: %s; border: 2px dashed %s; border-radius: 8px; padding: 24px; margin: 20px 0; text-align: center;">',
+			'<div class="component component-coupon' . $box . '" style="background: %s; border: 2px dashed %s; border-radius: 8px; padding: 24px; margin: 20px 0; text-align: center;">',
 			esc_attr( $background ),
 			esc_attr( $border )
 		);
 
 		if ( ! empty( $description ) ) {
 			$html .= sprintf(
-				'<div class="coupon-description" style="font-size: 16px; color: %s; margin-bottom: 16px;">%s</div>',
+				'<div class="coupon-description sce-text" style="font-size: 16px; color: %s; margin-bottom: 16px;">%s</div>',
 				self::color( 'text' ),
 				esc_html( $description )
 			);
 		}
 
 		$html .= sprintf(
-			'<div class="coupon-code sce-card" style="background: ' . self::color( 'card' ) . '; display: inline-block; padding: 12px 24px; border-radius: 6px; font-family: monospace; font-size: 20px; font-weight: bold; letter-spacing: 2px; color: %s;">%s</div>',
+			'<div class="coupon-code sce-card' . $word . '" style="background: ' . self::color( 'card' ) . '; display: inline-block; padding: 12px 24px; border-radius: 6px; font-family: monospace; font-size: 20px; font-weight: bold; letter-spacing: 2px; color: %s;">%s</div>',
 			esc_attr( $color ),
 			esc_html( $code )
 		);
 
 		if ( ! empty( $expiry ) ) {
 			$html .= sprintf(
-				'<div class="coupon-expiry" style="font-size: 14px; color: %s; margin-top: 12px;">%s</div>',
+				'<div class="coupon-expiry sce-muted" style="font-size: 14px; color: %s; margin-top: 12px;">%s</div>',
 				self::color( 'muted' ),
 				esc_html( $expiry )
 			);
